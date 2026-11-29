@@ -6,22 +6,22 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        bg: 'var(--bg)',
+        navy: 'var(--navy)',
+        paper: 'var(--paper)',
+        accent: 'var(--accent)',
+        danger: 'var(--danger)',
+        success: 'var(--success)',
+      },
+      borderRadius: {
+        DEFAULT: 'var(--radius)',
+        sm: 'var(--radius-sm)',
+      },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-      },
-      colors: {
-        brand: {
-          navy: '#142143',
-          navySoft: '#1E3160',
-          gold: '#FFAF00',
-          goldDark: '#D99300',
-          canvas: '#E4E4E4',
-          surface: '#F4F5F7',
-          blue: '#1A5D94',
-          blueDark: '#144975',
-        },
       },
     },
   },
   plugins: [],
-}
+};

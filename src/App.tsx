@@ -16,49 +16,22 @@ import { SptPage } from './pages/SptPage';
 import { NavPageId, SptReturn } from './types/coretax';
 
 const PAGE_META: Record<NavPageId, { title: string; subtitle: string }> = {
-  dashboard: {
-    title: 'Beranda Coretax DJP',
-    subtitle: 'Ringkasan kewajiban perpajakan, saldo deposit, & progres skenario praktikum',
-  },
-  'portal-profil': {
-    title: 'Portal Saya — Profil & Kode Otorisasi',
-    subtitle: 'Informasi NPWP 16 digit, NITKU 22 digit, Impersonate WP Badan & Passphrase KO DJP',
-  },
-  'portal-ledger': {
-    title: 'Buku Besar Wajib Pajak (Taxpayer Ledger)',
-    subtitle: 'Catatan kronologis kewajiban (Debit) & setoran / deposit pajak (Kredit) di DJP',
-  },
-  'efaktur-keluaran': {
-    title: 'e-Faktur — Pajak Keluaran',
-    subtitle: 'Penerbitan Faktur Pajak 17 digit otomatis (PER-11/PJ/2025) & DPP Nilai Lain (PMK 131/2024)',
-  },
-  'efaktur-masukan': {
-    title: 'e-Faktur — Pajak Masukan (Prepopulated)',
-    subtitle: 'Pengelolaan faktur masukan otomatis dari lawan transaksi untuk kredit SPT Masa PPN',
-  },
-  'ebupot-pph21': {
-    title: 'e-Bupot — PPh Pasal 21 (TER & UU HPP)',
-    subtitle: 'Kalkulator & penerbitan bukti potong skema TER PP 58/2023 dan 5 lapisan Pasal 17 UU HPP',
-  },
-  'ebupot-unifikasi': {
-    title: 'e-Bupot — PPh Unifikasi',
-    subtitle: 'Pemotongan PPh Pasal 23 & PPh Final Pasal 4 ayat (2) terintegrasi ke SPT Masa',
-  },
-  spt: {
-    title: 'Pelaporan SPT (Tax Return Lifecycle)',
-    subtitle: 'Auto-drafting Konsep SPT -> Sign Passphrase -> Pelunasan Billing / Deposit -> BPE',
-  },
-  pembayaran: {
-    title: 'Pembayaran — Kode Billing & Deposit Pajak',
-    subtitle: 'Generator ID Billing 15 digit, top-up Deposit Pajak 411618-100, & simulasi pelunasan NTPN',
-  },
+  dashboard: { title: 'Beranda', subtitle: '' },
+  'portal-profil': { title: 'Profil pajak', subtitle: '' },
+  'portal-ledger': { title: 'Buku besar', subtitle: '' },
+  'efaktur-keluaran': { title: 'Faktur keluaran', subtitle: '' },
+  'efaktur-masukan': { title: 'Pajak masukan', subtitle: '' },
+  'ebupot-pph21': { title: 'Bukti potong 21', subtitle: '' },
+  'ebupot-unifikasi': { title: 'PPh unifikasi', subtitle: '' },
+  spt: { title: 'Pelaporan SPT', subtitle: '' },
+  pembayaran: { title: 'Pembayaran', subtitle: '' },
 };
 
 const PortalShell: React.FC = () => {
   const { student, sandbox } = useCoretax();
   const [activePage, setActivePage] = useState<NavPageId>('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
   const [bpeSpt, setBpeSpt] = useState<SptReturn | null>(null);
@@ -75,12 +48,10 @@ const PortalShell: React.FC = () => {
     onVerified: () => {},
   });
 
-  // Lapisan 1: Gerbang Login NIM
   if (!student) {
     return <LoginGate />;
   }
 
-  // Halaman Antara: Lobby Pilih / Input Studi Kasus
   if (!sandbox) {
     return <CaseLobby />;
   }
@@ -100,61 +71,67 @@ const PortalShell: React.FC = () => {
   const meta = PAGE_META[activePage];
 
   return (
-    <div className="min-h-screen bg-[#E4E4E4] p-3 sm:p-4 lg:p-5 flex gap-4">
-      <Sidebar
-        activePage={activePage}
-        onNavigate={setActivePage}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
-        drawerOpen={drawerOpen}
-        onToggleDrawer={() => setDrawerOpen((v) => !v)}
-      />
-
-      <main className="flex-1 min-w-0 space-y-4">
-        <Header
-          pageTitle={meta.title}
-          pageSubtitle={meta.subtitle}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenVendorModal={() => setVendorModalOpen(true)}
+    <div className="min-h-screen bg-bg px-4 py-6 md:px-6 md:py-8">
+      <div className="max-w-[1100px] mx-auto flex flex-col lg:flex-row gap-6 items-start">
+        <Sidebar
+          activePage={activePage}
+          onNavigate={(page) => {
+            setActivePage(page);
+            setDrawerOpen(false);
+          }}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+          drawerOpen={drawerOpen}
+          onToggleDrawer={() => setDrawerOpen((v) => !v)}
         />
 
-        <section>
-          {activePage === 'dashboard' && (
-            <DashboardPage onNavigate={setActivePage} searchQuery={searchQuery} />
-          )}
-          {activePage === 'portal-profil' && <PortalSayaPage subView="profil" />}
-          {activePage === 'portal-ledger' && <PortalSayaPage subView="ledger" />}
-          {activePage === 'efaktur-keluaran' && (
-            <EfakturPage
-              subView="keluaran"
-              onRequestPassphrase={requestPassphrase}
-              onOpenVendorModal={() => setVendorModalOpen(true)}
-            />
-          )}
-          {activePage === 'efaktur-masukan' && (
-            <EfakturPage
-              subView="masukan"
-              onRequestPassphrase={requestPassphrase}
-              onOpenVendorModal={() => setVendorModalOpen(true)}
-            />
-          )}
-          {activePage === 'ebupot-pph21' && (
-            <EbupotPage subView="pph21" onRequestPassphrase={requestPassphrase} />
-          )}
-          {activePage === 'ebupot-unifikasi' && (
-            <EbupotPage subView="unifikasi" onRequestPassphrase={requestPassphrase} />
-          )}
-          {activePage === 'spt' && (
-            <SptPage
-              onRequestPassphrase={requestPassphrase}
-              onOpenBpe={setBpeSpt}
-              onNavigate={setActivePage}
-            />
-          )}
-          {activePage === 'pembayaran' && <PaymentPage />}
-        </section>
-      </main>
+        <main className="w-full flex-1 min-w-0 space-y-6">
+          <Header
+            pageTitle={meta.title}
+            pageSubtitle={meta.subtitle}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onOpenVendorModal={() => setVendorModalOpen(true)}
+            showSearch={activePage === 'dashboard'}
+          />
+
+          <section>
+            {activePage === 'dashboard' && (
+              <DashboardPage onNavigate={setActivePage} searchQuery={searchQuery} />
+            )}
+            {activePage === 'portal-profil' && <PortalSayaPage subView="profil" />}
+            {activePage === 'portal-ledger' && <PortalSayaPage subView="ledger" />}
+            {activePage === 'efaktur-keluaran' && (
+              <EfakturPage
+                subView="keluaran"
+                onRequestPassphrase={requestPassphrase}
+                onOpenVendorModal={() => setVendorModalOpen(true)}
+              />
+            )}
+            {activePage === 'efaktur-masukan' && (
+              <EfakturPage
+                subView="masukan"
+                onRequestPassphrase={requestPassphrase}
+                onOpenVendorModal={() => setVendorModalOpen(true)}
+              />
+            )}
+            {activePage === 'ebupot-pph21' && (
+              <EbupotPage subView="pph21" onRequestPassphrase={requestPassphrase} />
+            )}
+            {activePage === 'ebupot-unifikasi' && (
+              <EbupotPage subView="unifikasi" onRequestPassphrase={requestPassphrase} />
+            )}
+            {activePage === 'spt' && (
+              <SptPage
+                onRequestPassphrase={requestPassphrase}
+                onOpenBpe={setBpeSpt}
+                onNavigate={setActivePage}
+              />
+            )}
+            {activePage === 'pembayaran' && <PaymentPage />}
+          </section>
+        </main>
+      </div>
 
       <PassphraseModal
         open={passModal.open}

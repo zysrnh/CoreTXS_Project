@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Plus, Send, ShieldCheck } from 'lucide-react';
 import { useCoretax } from '../context/CoretaxContext';
 import { InvoiceCode } from '../types/coretax';
 import { calculatePpn, formatRupiah } from '../utils/taxCalculator';
@@ -15,7 +14,8 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
   onRequestPassphrase,
   onOpenVendorModal,
 }) => {
-  const { sandbox, createOutputInvoice, approveOutputInvoice, toggleInputInvoiceCreditable } = useCoretax();
+  const { sandbox, createOutputInvoice, approveOutputInvoice, toggleInputInvoiceCreditable } =
+    useCoretax();
 
   const [lawanNama, setLawanNama] = useState('PT Karya Abadi Sentosa');
   const [lawanNpwp, setLawanNpwp] = useState('0512345678901000');
@@ -47,270 +47,281 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
       .reduce((s, i) => s + i.ppnNominal, 0);
 
     return (
-      <div className="space-y-5">
-        {/* Form Create e-Faktur Keluaran */}
-        <form onSubmit={handleCreateDraft} className="bg-white rounded-2xl border border-slate-200 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+      <div className="space-y-6">
+        <form onSubmit={handleCreateDraft} className="glass p-6 md:p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <h2 className="text-sm font-extrabold text-[#142143]">Buat e-Faktur Pajak Keluaran (PMK 131/2024)</h2>
-              <p className="text-xs text-slate-500">
-                Nomor Faktur 17 digit digenerate otomatis saat Approval tanpa permintaan NSFP e-Nofa (PER-11/PJ/2025).
-              </p>
-            </div>
-            <span className="text-xs font-extrabold bg-[#F4F5F7] text-[#1A5D94] px-3 py-1 rounded-full">
-              Total PK Approved: {formatRupiah(totalPkApproved)}
-            </span>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Pembeli / Lawan Transaksi</label>
+              <label htmlFor="ef-nama" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                Nama pembeli
+              </label>
               <input
+                id="ef-nama"
                 type="text"
                 value={lawanNama}
                 onChange={(e) => setLawanNama(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F5F7] border border-slate-200 font-semibold text-[#142143] focus:outline-none focus:bg-white focus:border-[#1A5D94]"
+                className="input-field"
               />
             </div>
+
             <div>
-              <label className="block font-bold text-slate-700 mb-1">NPWP 16 Digit Pembeli</label>
+              <label htmlFor="ef-npwp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                NPWP pembeli
+              </label>
               <input
+                id="ef-npwp"
                 type="text"
                 value={lawanNpwp}
                 onChange={(e) => setLawanNpwp(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F5F7] border border-slate-200 font-mono text-[#142143] focus:outline-none focus:bg-white focus:border-[#1A5D94]"
+                className="input-field"
               />
             </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Kode Transaksi & Masa Pajak</label>
-              <div className="grid grid-cols-2 gap-2">
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ef-kode" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                  Kode
+                </label>
                 <select
+                  id="ef-kode"
                   value={kodeTransaksi}
                   onChange={(e) => setKodeTransaksi(e.target.value as InvoiceCode)}
-                  className="px-3 py-2.5 rounded-xl bg-[#F4F5F7] border border-slate-200 font-bold text-[#142143]"
+                  className="input-field"
                 >
-                  <option value="04">04 — DPP Nilai Lain (Non-Mewah)</option>
-                  <option value="01">01 — Tarif Penuh 12% (Mewah)</option>
-                  <option value="08">08 — Dibebaskan PPN (0%)</option>
+                  <option value="04">04 - Nilai lain</option>
+                  <option value="01">01 - Tarif 12%</option>
+                  <option value="08">08 - Bebas PPN</option>
                 </select>
+              </div>
+
+              <div>
+                <label htmlFor="ef-masa" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                  Masa
+                </label>
                 <input
+                  id="ef-masa"
                   type="text"
                   value={masaPajak}
                   onChange={(e) => setMasaPajak(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl bg-[#F4F5F7] border border-slate-200 font-semibold text-[#142143]"
+                  className="input-field"
                 />
               </div>
             </div>
+
             <div className="md:col-span-2">
-              <label className="block font-bold text-slate-700 mb-1">Uraian Barang / Jasa Kena Pajak</label>
+              <label htmlFor="ef-uraian" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                Uraian barang atau jasa
+              </label>
               <input
+                id="ef-uraian"
                 type="text"
                 value={uraianBarang}
                 onChange={(e) => setUraianBarang(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F5F7] border border-slate-200 font-semibold text-[#142143] focus:outline-none focus:bg-white focus:border-[#1A5D94]"
+                className="input-field"
               />
             </div>
+
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Harga Jual (Rp)</label>
+              <label htmlFor="ef-harga" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                Harga jual
+              </label>
               <input
+                id="ef-harga"
                 type="number"
                 min={1000}
                 step={1000000}
                 value={hargaJual}
                 onChange={(e) => setHargaJual(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F5F7] border border-slate-200 font-extrabold text-[#142143] focus:outline-none focus:bg-white focus:border-[#1A5D94]"
+                className="input-field"
               />
             </div>
           </div>
 
-          <div className="mt-4 p-4 rounded-xl bg-[#F4F5F7] flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="p-4 rounded-sm bg-paper border border-[var(--line)] flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <span className="text-slate-500 block text-[11px]">DPP Nilai Lain</span>
-                <span className="font-bold text-[#142143]">{formatRupiah(previewPpn.dppNilaiLain)}</span>
+                <div className="text-[13px] text-[var(--text-muted)]">DPP nilai lain</div>
+                <div className="text-[15px] font-semibold text-navy">
+                  {formatRupiah(previewPpn.dppNilaiLain)}
+                </div>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">PPN Keluaran</span>
-                <span className="font-extrabold text-[#1A5D94] text-sm">{formatRupiah(previewPpn.ppnNominal)}</span>
+                <div className="text-[13px] text-[var(--text-muted)]">PPN keluaran</div>
+                <div className="text-[15px] font-semibold text-navy">
+                  {formatRupiah(previewPpn.ppnNominal)}
+                </div>
               </div>
-              <div className="text-[11px] text-slate-500 max-w-xs">{previewPpn.keterangan}</div>
+              <div>
+                <div className="text-[13px] text-[var(--text-muted)]">Total disetujui</div>
+                <div className="text-[15px] font-semibold text-navy">
+                  {formatRupiah(totalPkApproved)}
+                </div>
+              </div>
             </div>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#142143] hover:bg-[#1A5D94] text-white font-bold cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Simpan Draft e-Faktur
+
+            <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+              Simpan
             </button>
           </div>
         </form>
 
-        {/* Table Faktur Keluaran */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5">
-          <h3 className="text-sm font-extrabold text-[#142143] mb-3">Daftar Faktur Pajak Keluaran</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  <th className="py-2.5 px-3">Nomor Faktur (17 Digit)</th>
-                  <th className="py-2.5 px-3">Pembeli</th>
-                  <th className="py-2.5 px-3">Kode</th>
-                  <th className="py-2.5 px-3 text-right">DPP Nilai Lain</th>
-                  <th className="py-2.5 px-3 text-right">PPN</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {outputList.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400">
-                      Belum ada Faktur Keluaran. Buat draft di form atas lalu Approve dengan Passphrase.
-                    </td>
-                  </tr>
-                ) : (
-                  outputList.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-[#F4F5F7]">
-                      <td className="py-3 px-3 font-mono text-[11px] font-bold text-[#142143]">{inv.nomorFaktur}</td>
-                      <td className="py-3 px-3">
-                        <div className="font-bold text-[#142143]">{inv.lawanNama}</div>
-                        <div className="text-[11px] text-slate-400">{inv.uraianBarang}</div>
-                      </td>
-                      <td className="py-3 px-3 font-bold text-[#1A5D94]">{inv.kodeTransaksi}</td>
-                      <td className="py-3 px-3 text-right text-slate-600">{formatRupiah(inv.dppNilaiLain)}</td>
-                      <td className="py-3 px-3 text-right font-extrabold text-[#142143]">{formatRupiah(inv.ppnNominal)}</td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                            inv.status === 'APPROVED'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-amber-50 text-amber-800'
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              inv.status === 'APPROVED' ? 'bg-emerald-600' : 'bg-[#FFAF00]'
-                            }`}
-                          />
-                          {inv.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        {inv.status === 'DRAFT' ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onRequestPassphrase(
-                                'Approve Faktur Pajak Keluaran',
-                                `Mengesahkan faktur untuk ${inv.lawanNama} (PPN ${formatRupiah(
-                                  inv.ppnNominal
-                                )}) dan menerbitkan Nomor Faktur 17 digit otomatis.`,
-                                () => approveOutputInvoice(inv.id)
-                              )
-                            }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFAF00] hover:bg-[#D99300] text-[#142143] font-extrabold text-[11px] cursor-pointer"
-                          >
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            Upload & Sign
-                          </button>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-bold text-[11px]">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Terposting SPT
-                          </span>
-                        )}
-                      </td>
+        <div className="space-y-3">
+          <h2 className="text-[20px] font-semibold text-navy">Daftar faktur</h2>
+          <div className="glass p-6 md:p-8">
+            {outputList.length === 0 ? (
+              <div className="py-6 text-center space-y-4">
+                <p className="text-[15px] text-[var(--text-muted)]">
+                  Belum ada faktur keluaran.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                      <th className="py-3 pr-4">Nomor faktur</th>
+                      <th className="py-3 px-3">Pembeli</th>
+                      <th className="py-3 px-3">Kode</th>
+                      <th className="py-3 px-3 text-right">DPP</th>
+                      <th className="py-3 px-3 text-right">PPN</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 pl-3 text-right">Aksi</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody className="text-[15px]">
+                    {outputList.map((inv) => (
+                      <tr key={inv.id} className="border-b border-[var(--line)] last:border-b-0">
+                        <td className="py-3 pr-4 text-navy whitespace-nowrap">{inv.nomorFaktur}</td>
+                        <td className="py-3 px-3">
+                          <div className="font-medium text-navy">{inv.lawanNama}</div>
+                          <div className="text-[13px] text-[var(--text-muted)]">{inv.uraianBarang}</div>
+                        </td>
+                        <td className="py-3 px-3 text-navy">{inv.kodeTransaksi}</td>
+                        <td className="py-3 px-3 text-right text-[var(--text-muted)]">
+                          {formatRupiah(inv.dppNilaiLain)}
+                        </td>
+                        <td className="py-3 px-3 text-right font-medium text-navy">
+                          {formatRupiah(inv.ppnNominal)}
+                        </td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={
+                              inv.status === 'APPROVED'
+                                ? 'text-success font-medium'
+                                : 'text-navy font-medium'
+                            }
+                          >
+                            {inv.status === 'APPROVED' ? 'Disetujui' : 'Draft'}
+                          </span>
+                        </td>
+                        <td className="py-3 pl-3 text-right">
+                          {inv.status === 'DRAFT' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onRequestPassphrase(
+                                  'Sahkan faktur',
+                                  `${inv.lawanNama} (${formatRupiah(inv.ppnNominal)})`,
+                                  () => approveOutputInvoice(inv.id)
+                                )
+                              }
+                              className="btn-secondary"
+                            >
+                              Sahkan
+                            </button>
+                          ) : (
+                            <span className="text-[13px] text-[var(--text-muted)]">Terposting</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       </div>
     );
   }
 
-  // SubView: Pajak Masukan (Prepopulated)
   const inputList = sandbox.invoices.filter((i) => i.direction === 'MASUKAN');
-  const totalPmCredit = inputList.filter((i) => i.dikreditkan).reduce((s, i) => s + i.ppnNominal, 0);
+  const totalPmCredit = inputList
+    .filter((i) => i.dikreditkan)
+    .reduce((s, i) => s + i.ppnNominal, 0);
 
   return (
-    <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="glass p-6 md:p-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-extrabold text-[#142143]">Pajak Masukan (Prepopulated Otomatis)</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Faktur dari lawan transaksi muncul otomatis tanpa input ulang. Pilih status pengkreditan untuk SPT Masa PPN.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right bg-[#F4F5F7] px-3.5 py-1.5 rounded-xl">
-            <div className="text-[10px] text-slate-500">Total PM Dikreditkan</div>
-            <div className="text-sm font-extrabold text-[#1A5D94]">{formatRupiah(totalPmCredit)}</div>
+          <div className="text-[15px] text-[var(--text-muted)]">Total dikreditkan</div>
+          <div className="text-[20px] font-semibold text-navy mt-1">
+            {formatRupiah(totalPmCredit)}
           </div>
-          <button
-            type="button"
-            onClick={onOpenVendorModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1A5D94] hover:bg-[#144975] text-white text-xs font-bold cursor-pointer"
-          >
-            <Send className="w-3.5 h-3.5" />
-            Simulasi Vendor Kirim Faktur
-          </button>
         </div>
+        <button type="button" onClick={onOpenVendorModal} className="btn-primary">
+          Simulasi vendor
+        </button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
-              <th className="py-2.5 px-3">Nomor Faktur (17 Digit)</th>
-              <th className="py-2.5 px-3">Vendor / Penjual</th>
-              <th className="py-2.5 px-3">Masa</th>
-              <th className="py-2.5 px-3 text-right">DPP Nilai Lain</th>
-              <th className="py-2.5 px-3 text-right">PPN Masukan</th>
-              <th className="py-2.5 px-3 text-right">Status Pengkreditan</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {inputList.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-slate-400">
-                  Belum ada Faktur Masukan. Klik tombol "Simulasi Vendor Kirim Faktur" untuk mengetes fitur Prepopulated.
-                </td>
-              </tr>
-            ) : (
-              inputList.map((inv) => (
-                <tr key={inv.id} className="hover:bg-[#F4F5F7]">
-                  <td className="py-3 px-3 font-mono text-[11px] font-bold text-[#142143]">{inv.nomorFaktur}</td>
-                  <td className="py-3 px-3">
-                    <div className="font-bold text-[#142143]">{inv.lawanNama}</div>
-                    <div className="text-[11px] text-slate-400">{inv.uraianBarang}</div>
-                  </td>
-                  <td className="py-3 px-3 text-slate-500">{inv.masaPajak}</td>
-                  <td className="py-3 px-3 text-right text-slate-600">{formatRupiah(inv.dppNilaiLain)}</td>
-                  <td className="py-3 px-3 text-right font-extrabold text-[#1A5D94]">{formatRupiah(inv.ppnNominal)}</td>
-                  <td className="py-3 px-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => toggleInputInvoiceCreditable(inv.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
-                        inv.dikreditkan
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                          : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200'
-                      }`}
-                    >
-                      {inv.dikreditkan ? 'Dikreditkan (Masuk SPT)' : 'Tidak Dikreditkan'}
-                    </button>
-                  </td>
+      <div className="glass p-6 md:p-8">
+        {inputList.length === 0 ? (
+          <div className="py-6 text-center space-y-4">
+            <p className="text-[15px] text-[var(--text-muted)]">
+              Belum ada faktur pajak masukan.
+            </p>
+            <button type="button" onClick={onOpenVendorModal} className="btn-secondary">
+              Simulasi vendor
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                  <th className="py-3 pr-4">Nomor faktur</th>
+                  <th className="py-3 px-3">Penjual</th>
+                  <th className="py-3 px-3">Masa</th>
+                  <th className="py-3 px-3 text-right">DPP</th>
+                  <th className="py-3 px-3 text-right">PPN</th>
+                  <th className="py-3 pl-3 text-right">Pengkreditan</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              </thead>
+              <tbody className="text-[15px]">
+                {inputList.map((inv) => (
+                  <tr key={inv.id} className="border-b border-[var(--line)] last:border-b-0">
+                    <td className="py-3 pr-4 text-navy whitespace-nowrap">{inv.nomorFaktur}</td>
+                    <td className="py-3 px-3">
+                      <div className="font-medium text-navy">{inv.lawanNama}</div>
+                      <div className="text-[13px] text-[var(--text-muted)]">{inv.uraianBarang}</div>
+                    </td>
+                    <td className="py-3 px-3 text-[var(--text-muted)]">{inv.masaPajak}</td>
+                    <td className="py-3 px-3 text-right text-[var(--text-muted)]">
+                      {formatRupiah(inv.dppNilaiLain)}
+                    </td>
+                    <td className="py-3 px-3 text-right font-medium text-navy">
+                      {formatRupiah(inv.ppnNominal)}
+                    </td>
+                    <td className="py-3 pl-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => toggleInputInvoiceCreditable(inv.id)}
+                        className="btn-secondary"
+                      >
+                        <span className={inv.dikreditkan ? 'text-success' : 'text-[var(--text-muted)]'}>
+                          {inv.dikreditkan ? 'Dikreditkan' : 'Tidak dikreditkan'}
+                        </span>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

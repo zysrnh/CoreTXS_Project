@@ -2,28 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #6A7FC0;
+  --navy: #011E60;
+  --paper: #F2F1EF;
+  --accent: #F7B700;
+
+  --text: var(--navy);
+  --text-muted: rgba(1, 30, 96, 0.65);
+  --line: rgba(1, 30, 96, 0.12);
+  --glass: rgba(242, 241, 239, 0.65);
+  --glass-line: rgba(255, 255, 255, 0.5);
+
+  --danger: #B3261E;
+  --success: #1E7A4C;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
 @layer base {
-  html, body {
+  html,
+  body {
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    background-color: #E4E4E4;
-    color: #142143;
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
   }
 }
 
-/* Custom thin scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(1, 30, 96, 0.12);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: rgba(242, 241, 239, 0.94);
+  }
 }
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 9999px;
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center h-[44px] px-4 rounded-sm bg-navy text-paper text-[15px] font-medium transition-opacity duration-150 ease-out hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center h-[44px] px-4 rounded-sm bg-transparent border border-[var(--line)] text-navy text-[15px] font-medium transition-colors duration-150 ease-out hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .input-field {
+    @apply w-full h-[44px] px-3 rounded-sm bg-paper border border-[var(--line)] text-[15px] text-navy placeholder:text-[var(--text-muted)] transition-shadow duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60;
+  }
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {
@@ -31,6 +77,6 @@
     display: none !important;
   }
   body {
-    background: #FFFFFF !important;
+    background: var(--paper) !important;
   }
 }
