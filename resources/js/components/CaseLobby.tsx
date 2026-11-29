@@ -51,13 +51,13 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
   return (
     <div className="space-y-5">
       {/* Strip Profil Mahasiswa Ringkas */}
-      <div className="card-surface px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="card-surface px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
           <div>
             <span className="text-xs font-semibold text-[#6A7FC0]">Praktikan</span>
-            <div className="text-base font-bold text-[#011E60]">{student.nama}</div>
+            <div className="text-lg font-bold text-[#011E60]">{student.nama}</div>
           </div>
-          <div className="text-xs text-[#011E60]/70 space-x-3">
+          <div className="text-sm text-[#011E60]/75 space-x-3">
             <span>
               NIM: <strong className="text-[#011E60]">{student.nim}</strong>
             </span>
@@ -68,7 +68,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
           </div>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-[#F2F1EF] text-xs font-semibold">
+        <div className="inline-flex p-1 rounded-xl bg-[#F2F1EF] text-sm font-semibold">
           <button
             type="button"
             onClick={() => setActiveTab('preset')}
@@ -107,17 +107,17 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
                   }`}
                 >
                   {/* Header Kasus */}
-                  <div className="px-6 py-4 bg-[#011E60]/[0.03] border-b border-[#011E60]/10 flex flex-wrap items-center justify-between gap-4">
+                  <div className="px-6 py-5 bg-[#011E60]/[0.03] border-b border-[#011E60]/10 flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold text-[#011E60]">{preset.judul}</h2>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="text-xl font-bold text-[#011E60]">{preset.judul}</h2>
                         {isRunning && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F7B700]/25 text-[#011E60]">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7B700]/25 text-[#011E60]">
                             Sedang aktif
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-medium text-[#6A7FC0]">
+                      <div className="text-sm font-medium text-[#6A7FC0]">
                         {preset.fokusMateri || 'Praktikum Coretax'}
                       </div>
                     </div>
@@ -126,7 +126,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
                       <button
                         type="button"
                         onClick={onContinueActive}
-                        className="h-10 px-5 rounded-xl bg-[#F7B700] hover:bg-[#ffd043] text-[#011E60] text-sm font-bold transition-colors cursor-pointer shrink-0"
+                        className="h-11 px-6 rounded-xl bg-[#F7B700] hover:bg-[#ffd043] text-[#011E60] text-sm font-bold transition-colors cursor-pointer shrink-0"
                       >
                         Lanjutkan simulasi
                       </button>
@@ -144,31 +144,31 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
                   </div>
 
                   {/* Detail Langsung Kelihatan */}
-                  <div className="p-6 space-y-4">
-                    <p className="text-sm text-[#011E60]/85 leading-relaxed">{preset.deskripsi}</p>
+                  <div className="p-6 space-y-5">
+                    <p className="text-base text-[#011E60]/85 leading-relaxed">{preset.deskripsi}</p>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="p-3.5 rounded-xl bg-[#F2F1EF]/75 space-y-1">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                      <div className="p-4 rounded-xl bg-[#F2F1EF]/75 space-y-1.5">
                         <div className="font-bold text-[#011E60]">WP Orang Pribadi (PIC)</div>
                         <div className="text-[#011E60]/85">{preset.profile.namaOp}</div>
-                        <div className="text-[#011E60]/60 font-mono">{preset.profile.npwpOp16}</div>
-                        <div className="text-[#011E60]/60">PTKP: {preset.profile.ptkpStatus}</div>
+                        <div className="text-[#011E60]/65 font-mono text-xs">{preset.profile.npwpOp16}</div>
+                        <div className="text-[#011E60]/65">PTKP: {preset.profile.ptkpStatus}</div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-[#F2F1EF]/75 space-y-1">
+                      <div className="p-4 rounded-xl bg-[#F2F1EF]/75 space-y-1.5">
                         <div className="font-bold text-[#011E60]">WP Badan</div>
                         <div className="text-[#011E60]/85">{preset.profile.namaBadan}</div>
-                        <div className="text-[#011E60]/60 font-mono">
+                        <div className="text-[#011E60]/65 font-mono text-xs">
                           {preset.profile.npwpBadan16}
                         </div>
-                        <div className="text-[#011E60]/60">
+                        <div className="text-[#011E60]/65">
                           Status: {preset.profile.isPkp ? 'PKP Aktif' : 'Non-PKP'}
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-[#F2F1EF]/75 space-y-1">
+                      <div className="p-4 rounded-xl bg-[#F2F1EF]/75 space-y-1.5">
                         <div className="font-bold text-[#011E60]">Pengaturan & Bekal</div>
-                        <div className="text-[#011E60]/80">
+                        <div className="text-[#011E60]/85">
                           Mode:{' '}
                           <strong>
                             {preset.initialMode === 'BADAN' ? 'WP Badan' : 'Orang Pribadi'}
@@ -180,7 +180,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
                               : 'Semua kelas'}
                           </strong>
                         </div>
-                        <div className="text-[#011E60]/80">
+                        <div className="text-[#011E60]/85">
                           Deposit: <strong>{formatRupiah(preset.initialDeposit)}</strong> · Waktu:{' '}
                           <strong>
                             {preset.durationLimitMinutes && preset.durationLimitMinutes > 0
@@ -188,7 +188,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
                               : 'Fleksibel'}
                           </strong>
                         </div>
-                        <div className="text-[#011E60]/60">
+                        <div className="text-[#011E60]/65">
                           Passphrase:{' '}
                           <code className="font-semibold text-[#011E60]">
                             {preset.profile.passphrase}

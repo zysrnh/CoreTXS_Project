@@ -107,7 +107,7 @@ export const SimulationStepper: React.FC<SimulationStepperProps> = ({
           >
             {currentStep ? `Step ${currentStep.number} dari ${steps.length}` : 'Selesai · 6/6'}
           </span>
-          <span className="text-sm font-semibold text-[#011E60]">
+          <span className="text-base font-semibold text-[#011E60]">
             {currentStep ? currentStep.title : 'Seluruh langkah simulasi selesai dan BPE terbit'}
           </span>
           <span className="text-xs font-semibold text-[#6A7FC0]">({percent}%)</span>
@@ -125,7 +125,7 @@ export const SimulationStepper: React.FC<SimulationStepperProps> = ({
       </div>
 
       {activePreset?.deskripsi && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-[#F2F1EF]/75 text-xs text-[#011E60]/80 leading-relaxed">
+        <div className="px-4 py-3 rounded-xl bg-[#F2F1EF]/75 text-sm text-[#011E60]/85 leading-relaxed">
           <span className="font-semibold text-[#011E60]">Soal: </span>
           {activePreset.deskripsi}
         </div>
