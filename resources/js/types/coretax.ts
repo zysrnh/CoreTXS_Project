@@ -15,6 +15,7 @@ export type NavPageId =
 
 export interface StudentRecord {
   nim: string;
+  email?: string;
   nama: string;
   kelas: string;
   prodi: string;

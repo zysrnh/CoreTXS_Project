@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
@@ -147,8 +148,15 @@ class AuthController extends Controller
 
         try {
             $googleUser = Socialite::driver('google')->user();
-        } catch (\Throwable) {
-            return redirect('/?auth_error=' . urlencode('Autentikasi Google dibatalkan atau gagal.'));
+        } catch (\Throwable $e) {
+            Log::error('Google OAuth callback failed', [
+                'class' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+            $detail = app()->environment('local')
+                ? ' (' . class_basename($e) . ': ' . $e->getMessage() . ')'
+                : '';
+            return redirect('/?auth_error=' . urlencode('Autentikasi Google dibatalkan atau gagal.' . $detail));
         }
 
         $email = strtolower(trim((string) $googleUser->getEmail()));

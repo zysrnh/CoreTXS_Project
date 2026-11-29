@@ -50,6 +50,7 @@ interface CoretaxContextValue {
   student: StudentRecord | null;
   sandbox: SandboxState | null;
   cases: CaseStudyPreset[];
+  refreshCases: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<{ ok: boolean; message?: string }>;
   registerFellowPassword: (
     email: string,
@@ -212,22 +213,22 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const syncTimerRef = useRef<number | null>(null);
   const skipNextSyncRef = useRef(false);
 
+  const refreshCases = async () => {
+    try {
+      const res = await fetch('/api/cases', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.cases)) {
+        setCases(data.cases as CaseStudyPreset[]);
+      }
+    } catch {
+      // Keep current cases on offline error
+    }
+  };
+
   // Load presets from MySQL API
   useEffect(() => {
-    let active = true;
-    fetch('/api/cases', { headers: { Accept: 'application/json' } })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data && Array.isArray(data.cases) && data.cases.length > 0) {
-          setCases(data.cases as CaseStudyPreset[]);
-        }
-      })
-      .catch(() => {
-        // Fallback to local presets
-      });
-    return () => {
-      active = false;
-    };
+    void refreshCases();
   }, []);
 
   // Complete Google OAuth session login if redirected back from /auth/google/callback
@@ -1096,6 +1097,7 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
         student,
         sandbox,
         cases,
+        refreshCases,
         loginWithEmail,
         registerFellowPassword,
         loginStudent,

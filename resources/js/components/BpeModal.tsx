@@ -23,51 +23,53 @@ export const BpeModal: React.FC<BpeModalProps> = ({ spt, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="bpe-modal-title"
-      className="fixed inset-0 z-50 bg-[rgba(1,30,96,0.4)] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4"
     >
-      <div className="glass w-full max-w-[600px] max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-6">
+      <div className="card-surface w-full max-w-[600px] max-h-[90vh] overflow-y-auto p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="bpe-modal-title" className="text-[20px] font-semibold text-navy">
+          <h2 id="bpe-modal-title" className="text-lg font-bold text-slate-900">
             Bukti penerimaan elektronik
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="no-print inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mt-2 -mr-2 rounded-sm text-navy hover:bg-paper transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+            className="no-print inline-flex items-center justify-center w-9 h-9 -mt-1 -mr-1 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
           >
             <X size={20} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="bg-paper rounded-sm border border-[var(--line)] p-4 md:p-6 space-y-4 text-[15px]">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)]">
-            <span className="font-semibold text-navy">{spt.bpeNomor ?? '-'}</span>
-            <span className="text-success font-medium">Dilaporkan</span>
+        <div className="tile-surface p-5 space-y-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <span className="font-mono font-semibold text-slate-900">{spt.bpeNomor ?? '-'}</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#1E7A4C] text-xs font-semibold">
+              Dilaporkan
+            </span>
           </div>
 
           <dl className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-              <dt className="text-[var(--text-muted)]">Wajib pajak</dt>
-              <dd className="sm:col-span-2 text-navy font-medium">{wpNama}</dd>
+              <dt className="text-slate-500">Wajib pajak</dt>
+              <dd className="sm:col-span-2 text-slate-900 font-semibold">{wpNama}</dd>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-              <dt className="text-[var(--text-muted)]">NPWP</dt>
-              <dd className="sm:col-span-2 text-navy">{wpNpwp}</dd>
+              <dt className="text-slate-500">NPWP</dt>
+              <dd className="sm:col-span-2 font-mono text-slate-900">{wpNpwp}</dd>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-              <dt className="text-[var(--text-muted)]">Jenis SPT</dt>
-              <dd className="sm:col-span-2 text-navy">
+              <dt className="text-slate-500">Jenis SPT</dt>
+              <dd className="sm:col-span-2 text-slate-900">
                 {spt.jenis.replace(/_/g, ' ')} ({spt.masaPajak})
               </dd>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-              <dt className="text-[var(--text-muted)]">Tanggal lapor</dt>
-              <dd className="sm:col-span-2 text-navy">{spt.tanggalLapor ?? '-'}</dd>
+              <dt className="text-slate-500">Tanggal lapor</dt>
+              <dd className="sm:col-span-2 text-slate-900">{spt.tanggalLapor ?? '-'}</dd>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-              <dt className="text-[var(--text-muted)]">Nominal</dt>
-              <dd className="sm:col-span-2 text-navy font-medium">
+              <dt className="text-slate-500">Nominal</dt>
+              <dd className="sm:col-span-2 text-slate-900 font-semibold">
                 {spt.kurangBayar > 0
                   ? `Kurang bayar ${formatRupiah(spt.kurangBayar)} (${spt.metodePelunasan ?? '-'})`
                   : spt.kurangBayar < 0
@@ -77,21 +79,21 @@ export const BpeModal: React.FC<BpeModalProps> = ({ spt, onClose }) => {
             </div>
             {spt.ntpn && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-                <dt className="text-[var(--text-muted)]">NTPN</dt>
-                <dd className="sm:col-span-2 text-navy">{spt.ntpn}</dd>
+                <dt className="text-slate-500">NTPN</dt>
+                <dd className="sm:col-span-2 font-mono text-slate-900">{spt.ntpn}</dd>
               </div>
             )}
           </dl>
 
-          <div className="pt-4 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-1">
-            <span className="text-[var(--text-muted)]">Praktikan</span>
-            <span className="sm:col-span-2 text-navy font-medium">
+          <div className="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-1">
+            <span className="text-slate-500">Praktikan</span>
+            <span className="sm:col-span-2 text-slate-900 font-semibold">
               {student.nama} ({student.nim})
             </span>
           </div>
         </div>
 
-        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 no-print">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 no-print">
           <button type="button" onClick={onClose} className="btn-secondary">
             Tutup
           </button>

@@ -41,27 +41,25 @@ export const PassphraseModal: React.FC<PassphraseModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="passphrase-modal-title"
-      className="fixed inset-0 z-50 bg-[rgba(1,30,96,0.4)] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4 no-print"
     >
-      <div className="glass w-full max-w-[400px] p-6 md:p-8 space-y-6">
+      <div className="card-surface w-full max-w-[400px] p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="passphrase-modal-title" className="text-[20px] font-semibold text-navy">
+          <h2 id="passphrase-modal-title" className="text-lg font-bold text-slate-900">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mt-2 -mr-2 rounded-sm text-navy hover:bg-paper transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 -mt-1 -mr-1 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
           >
             <X size={20} strokeWidth={1.75} />
           </button>
         </div>
 
         <form onSubmit={handleConfirm} className="space-y-4">
-          {description && (
-            <p className="text-[15px] text-[var(--text-muted)] max-w-[70ch]">{description}</p>
-          )}
+          {description && <p className="text-sm text-slate-500">{description}</p>}
 
           <div>
             <input
@@ -77,13 +75,13 @@ export const PassphraseModal: React.FC<PassphraseModalProps> = ({
               autoFocus
             />
             {error && (
-              <p role="alert" className="mt-2 text-[13px] text-danger">
+              <p role="alert" className="mt-2 text-xs font-medium text-[#B3261E]">
                 {error}
               </p>
             )}
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="btn-secondary">
               Batal
             </button>

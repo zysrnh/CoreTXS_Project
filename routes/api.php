@@ -15,3 +15,6 @@ Route::put('/sandbox/{nim}', [SandboxController::class, 'sync']);
 Route::delete('/sandbox/{nim}', [SandboxController::class, 'clear']);
 
 Route::get('/dosen/overview', [DosenController::class, 'overview']);
+Route::post('/dosen/cases', [DosenController::class, 'storeCase']);
+Route::patch('/dosen/cases/{id}/toggle', [DosenController::class, 'toggleCase']);
+Route::delete('/dosen/cases/{id}', [DosenController::class, 'destroyCase']);

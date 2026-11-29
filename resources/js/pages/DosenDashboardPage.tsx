@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { useCoretax } from '../context/CoretaxContext';
+import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
 import { formatRupiah } from '../utils/taxCalculator';
 
 interface OverviewData {
@@ -6,6 +9,7 @@ interface OverviewData {
     totalStudents: number;
     activeSessions: number;
     reportedSpt: number;
+    totalCases: number;
   };
   students: {
     nim: string;
@@ -31,7 +35,24 @@ interface OverviewData {
     bpeNomor: string | null;
     tanggalLapor: string | null;
   }[];
+  cases: {
+    id: number;
+    slug: string;
+    judul: string;
+    deskripsi: string;
+    initialMode: TaxpayerRoleMode;
+    initialDeposit: number;
+    isActive: boolean;
+    profile: {
+      namaOp: string;
+      namaBadan: string;
+      ptkpStatus: PtkpStatus;
+      isPkp: boolean;
+    };
+  }[];
 }
+
+const PTKP_LIST: PtkpStatus[] = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3'];
 
 const formatJenis = (jenis: string): string => {
   if (jenis === 'PPN_MASA') return 'SPT Masa PPN';
@@ -46,9 +67,23 @@ const formatStatus = (status: string): string => {
 };
 
 export const DosenDashboardPage: React.FC = () => {
+  const { refreshCases } = useCoretax();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [savingCase, setSavingCase] = useState(false);
+
+  const [judul, setJudul] = useState('');
+  const [deskripsi, setDeskripsi] = useState('');
+  const [namaOp, setNamaOp] = useState('Andi Wijaya');
+  const [npwpOp16, setNpwpOp16] = useState('3273011205850009');
+  const [ptkpStatus, setPtkpStatus] = useState<PtkpStatus>('K/1');
+  const [namaBadan, setNamaBadan] = useState('PT Sukses Mandiri');
+  const [npwpBadan16, setNpwpBadan16] = useState('0123456789019000');
+  const [isPkp, setIsPkp] = useState(true);
+  const [initialDeposit, setInitialDeposit] = useState('5000000');
+  const [initialMode, setInitialMode] = useState<TaxpayerRoleMode>('BADAN');
 
   const fetchOverview = async () => {
     setLoading(true);
@@ -57,9 +92,7 @@ export const DosenDashboardPage: React.FC = () => {
       const res = await fetch('/api/dosen/overview', {
         headers: { Accept: 'application/json' },
       });
-      if (!res.ok) {
-        throw new Error('Gagal memuat data.');
-      }
+      if (!res.ok) throw new Error('Gagal memuat data.');
       const json = (await res.json()) as OverviewData;
       setData(json);
     } catch {
@@ -73,57 +106,340 @@ export const DosenDashboardPage: React.FC = () => {
     void fetchOverview();
   }, []);
 
+  const handleCreateCase = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (savingCase) return;
+    setSavingCase(true);
+    try {
+      const res = await fetch('/api/dosen/cases', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          judul,
+          deskripsi,
+          namaOp,
+          npwpOp16,
+          ptkpStatus,
+          namaBadan,
+          npwpBadan16,
+          isPkp,
+          initialDeposit: Number(initialDeposit) || 0,
+          initialMode,
+        }),
+      });
+      if (res.ok) {
+        setJudul('');
+        setDeskripsi('');
+        setShowCreateForm(false);
+        await Promise.all([fetchOverview(), refreshCases()]);
+      }
+    } finally {
+      setSavingCase(false);
+    }
+  };
+
+  const handleToggleCase = async (id: number) => {
+    const res = await fetch(`/api/dosen/cases/${id}/toggle`, {
+      method: 'PATCH',
+      headers: { Accept: 'application/json' },
+    });
+    if (res.ok) {
+      await Promise.all([fetchOverview(), refreshCases()]);
+    }
+  };
+
+  const handleDeleteCase = async (id: number) => {
+    const res = await fetch(`/api/dosen/cases/${id}`, {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    });
+    if (res.ok) {
+      await Promise.all([fetchOverview(), refreshCases()]);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass-tile p-[20px] space-y-2">
-          <div className="text-[13px] text-[var(--text-muted)]">Mahasiswa</div>
-          <div className="text-[18px] font-semibold text-navy">
-            {data?.summary.totalStudents ?? 0}
-          </div>
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs font-medium text-slate-400">Mahasiswa terdaftar</div>
+          <div className="text-2xl font-bold text-slate-900">{data?.summary.totalStudents ?? 0}</div>
         </div>
-        <div className="glass-tile p-[20px] space-y-2">
-          <div className="text-[13px] text-[var(--text-muted)]">Sesi aktif</div>
-          <div className="text-[18px] font-semibold text-navy">
-            {data?.summary.activeSessions ?? 0}
-          </div>
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs font-medium text-slate-400">Sesi aktif</div>
+          <div className="text-2xl font-bold text-[#0066FF]">{data?.summary.activeSessions ?? 0}</div>
         </div>
-        <div className="glass-tile p-[20px] space-y-2">
-          <div className="text-[13px] text-[var(--text-muted)]">SPT dilaporkan</div>
-          <div className="text-[18px] font-semibold text-navy">
-            {data?.summary.reportedSpt ?? 0}
-          </div>
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs font-medium text-slate-400">SPT dilaporkan</div>
+          <div className="text-2xl font-bold text-[#1E7A4C]">{data?.summary.reportedSpt ?? 0}</div>
+        </div>
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs font-medium text-slate-400">Studi kasus aktif</div>
+          <div className="text-2xl font-bold text-slate-900">{data?.summary.totalCases ?? 0}</div>
         </div>
       </div>
 
-      <div className="space-y-4">
+      {/* Kelola Studi Kasus */}
+      <div className="card-surface p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[18px] font-semibold text-navy">Progres mahasiswa</h2>
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Kelola studi kasus</h2>
+            <p className="text-xs text-slate-500">
+              Studi kasus aktif otomatis muncul di sidebar dan halaman pilihan mahasiswa.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowCreateForm((v) => !v)}
+            className="btn-primary gap-1.5"
+          >
+            <Plus size={16} strokeWidth={2} />
+            {showCreateForm ? 'Tutup form' : 'Buat studi kasus'}
+          </button>
+        </div>
+
+        {showCreateForm && (
+          <form
+            onSubmit={handleCreateCase}
+            className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Judul studi kasus
+                </label>
+                <input
+                  type="text"
+                  value={judul}
+                  onChange={(e) => setJudul(e.target.value)}
+                  placeholder="Contoh: Kasus 4 — PPh 23 & e-Faktur Jasa"
+                  required
+                  className="input-field bg-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Deskripsi singkat
+                </label>
+                <input
+                  type="text"
+                  value={deskripsi}
+                  onChange={(e) => setDeskripsi(e.target.value)}
+                  placeholder="Ringkasan skenario yang harus dikerjakan mahasiswa"
+                  required
+                  className="input-field bg-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Nama WP orang pribadi
+                </label>
+                <input
+                  type="text"
+                  value={namaOp}
+                  onChange={(e) => setNamaOp(e.target.value)}
+                  required
+                  className="input-field bg-white"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">NPWP OP</label>
+                  <input
+                    type="text"
+                    value={npwpOp16}
+                    onChange={(e) => setNpwpOp16(e.target.value)}
+                    maxLength={16}
+                    required
+                    className="input-field bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">PTKP</label>
+                  <select
+                    value={ptkpStatus}
+                    onChange={(e) => setPtkpStatus(e.target.value as PtkpStatus)}
+                    className="input-field bg-white"
+                  >
+                    {PTKP_LIST.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Nama WP badan
+                </label>
+                <input
+                  type="text"
+                  value={namaBadan}
+                  onChange={(e) => setNamaBadan(e.target.value)}
+                  required
+                  className="input-field bg-white"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    NPWP Badan
+                  </label>
+                  <input
+                    type="text"
+                    value={npwpBadan16}
+                    onChange={(e) => setNpwpBadan16(e.target.value)}
+                    maxLength={16}
+                    required
+                    className="input-field bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Deposit awal (Rp)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={500000}
+                    value={initialDeposit}
+                    onChange={(e) => setInitialDeposit(e.target.value)}
+                    className="input-field bg-white"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isPkp}
+                    onChange={(e) => setIsPkp(e.target.checked)}
+                    className="w-4 h-4 accent-[#0066FF]"
+                  />
+                  PKP aktif
+                </label>
+                <select
+                  aria-label="Mode awal"
+                  value={initialMode}
+                  onChange={(e) => setInitialMode(e.target.value as TaxpayerRoleMode)}
+                  className="input-field bg-white max-w-[180px]"
+                >
+                  <option value="BADAN">WP Badan</option>
+                  <option value="OP">WP Orang Pribadi</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(false)}
+                className="btn-secondary"
+              >
+                Batal
+              </button>
+              <button type="submit" disabled={savingCase} className="btn-primary">
+                {savingCase ? 'Menyimpan...' : 'Simpan studi kasus'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                <th className="py-3 pr-4">Judul</th>
+                <th className="py-3 px-3">Wajib pajak</th>
+                <th className="py-3 px-3">Status</th>
+                <th className="py-3 px-3 text-right">Deposit</th>
+                <th className="py-3 pl-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="text-sm divide-y divide-slate-100">
+              {!data || data.cases.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-slate-400">
+                    Belum ada studi kasus.
+                  </td>
+                </tr>
+              ) : (
+                data.cases.map((c) => (
+                  <tr key={c.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4">
+                      <div className="font-semibold text-slate-900">{c.judul}</div>
+                      <div className="text-xs text-slate-500 line-clamp-1">{c.deskripsi}</div>
+                    </td>
+                    <td className="py-3 px-3 text-xs text-slate-600">
+                      <div>{c.profile.namaBadan}</div>
+                      <div className="text-slate-400">
+                        {c.profile.namaOp} ({c.profile.ptkpStatus})
+                      </div>
+                    </td>
+                    <td className="py-3 px-3">
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleCase(c.id)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+                          c.isActive
+                            ? 'bg-emerald-50 text-[#1E7A4C]'
+                            : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {c.isActive ? 'Aktif' : 'Nonaktif'}
+                      </button>
+                    </td>
+                    <td className="py-3 px-3 text-right font-medium text-slate-900">
+                      {formatRupiah(c.initialDeposit)}
+                    </td>
+                    <td className="py-3 pl-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteCase(c.id)}
+                        aria-label={`Hapus ${c.judul}`}
+                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-[#B3261E] hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 size={16} strokeWidth={1.75} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Progres Mahasiswa */}
+      <div className="card-surface p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-slate-900">Progres mahasiswa</h2>
           <button
             type="button"
             onClick={() => void fetchOverview()}
             disabled={loading}
-            className="btn-primary"
+            className="btn-secondary"
           >
             Muat ulang
           </button>
         </div>
 
         {error ? (
-          <p role="alert" className="text-[13px] text-danger">
+          <p role="alert" className="text-xs text-[#B3261E]">
             {error}
           </p>
         ) : !data || data.students.length === 0 ? (
-          <div className="glass-tile p-[20px]">
-            <p className="py-4 text-center text-[15px] text-[var(--text-muted)]">
-              Belum ada data mahasiswa.
-            </p>
-          </div>
+          <p className="py-6 text-center text-sm text-slate-400">Belum ada data mahasiswa.</p>
         ) : (
-          <div className="glass-tile p-[20px] overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
                   <th className="py-3 pr-4">NIM</th>
                   <th className="py-3 px-3">Nama</th>
                   <th className="py-3 px-3">Studi kasus</th>
@@ -132,21 +448,21 @@ export const DosenDashboardPage: React.FC = () => {
                   <th className="py-3 pl-3 text-right">Pembaruan</th>
                 </tr>
               </thead>
-              <tbody className="text-[15px]">
+              <tbody className="text-sm divide-y divide-slate-100">
                 {data.students.map((row) => (
-                  <tr key={row.nim} className="border-b border-[var(--line)] last:border-b-0">
-                    <td className="py-3 pr-4 text-navy whitespace-nowrap">{row.nim}</td>
-                    <td className="py-3 px-3 font-medium text-navy">{row.nama}</td>
-                    <td className="py-3 px-3 text-[var(--text-muted)]">
+                  <tr key={row.nim} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4 text-slate-700 whitespace-nowrap">{row.nim}</td>
+                    <td className="py-3 px-3 font-semibold text-slate-900">{row.nama}</td>
+                    <td className="py-3 px-3 text-slate-500">
                       {row.caseTitle ?? 'Belum memulai'}
                     </td>
-                    <td className="py-3 px-3 text-right text-navy">
+                    <td className="py-3 px-3 text-right text-slate-900">
                       {formatRupiah(row.depositBalance)}
                     </td>
-                    <td className="py-3 px-3 text-right font-medium text-navy">
+                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
                       {row.reportedSptCount}
                     </td>
-                    <td className="py-3 pl-3 text-right text-[var(--text-muted)] whitespace-nowrap">
+                    <td className="py-3 pl-3 text-right text-slate-400 whitespace-nowrap">
                       {row.updatedAt ?? '-'}
                     </td>
                   </tr>
@@ -157,19 +473,18 @@ export const DosenDashboardPage: React.FC = () => {
         )}
       </div>
 
-      <div className="space-y-4">
-        <h2 className="text-[18px] font-semibold text-navy">Arsip SPT</h2>
+      {/* Arsip SPT */}
+      <div className="card-surface p-6 space-y-4">
+        <h2 className="text-lg font-bold text-slate-900">Arsip SPT & BPE</h2>
         {!data || data.submissions.length === 0 ? (
-          <div className="glass-tile p-[20px]">
-            <p className="py-4 text-center text-[15px] text-[var(--text-muted)]">
-              Belum ada SPT yang tercatat.
-            </p>
-          </div>
+          <p className="py-6 text-center text-sm text-slate-400">
+            Belum ada SPT yang tercatat.
+          </p>
         ) : (
-          <div className="glass-tile p-[20px] overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
                   <th className="py-3 pr-4">Mahasiswa</th>
                   <th className="py-3 px-3">Jenis SPT</th>
                   <th className="py-3 px-3">Wajib pajak</th>
@@ -178,36 +493,36 @@ export const DosenDashboardPage: React.FC = () => {
                   <th className="py-3 pl-3 text-right">Nomor BPE</th>
                 </tr>
               </thead>
-              <tbody className="text-[15px]">
+              <tbody className="text-sm divide-y divide-slate-100">
                 {data.submissions.map((item) => (
-                  <tr key={item.id} className="border-b border-[var(--line)] last:border-b-0">
+                  <tr key={item.id} className="hover:bg-slate-50/70">
                     <td className="py-3 pr-4">
-                      <div className="font-medium text-navy">{item.nama}</div>
-                      <div className="text-[13px] text-[var(--text-muted)]">{item.nim}</div>
+                      <div className="font-semibold text-slate-900">{item.nama}</div>
+                      <div className="text-xs text-slate-400">{item.nim}</div>
                     </td>
                     <td className="py-3 px-3">
-                      <div className="text-navy">{formatJenis(item.jenis)}</div>
-                      <div className="text-[13px] text-[var(--text-muted)]">{item.masaPajak}</div>
+                      <div className="text-slate-900">{formatJenis(item.jenis)}</div>
+                      <div className="text-xs text-slate-400">{item.masaPajak}</div>
                     </td>
                     <td className="py-3 px-3">
-                      <div className="text-navy">{item.wpNama}</div>
-                      <div className="text-[13px] text-[var(--text-muted)]">{item.wpNpwp}</div>
+                      <div className="text-slate-900">{item.wpNama}</div>
+                      <div className="text-xs text-slate-400">{item.wpNpwp}</div>
                     </td>
                     <td className="py-3 px-3">
                       <span
-                        className={
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           item.status === 'DILAPORKAN'
-                            ? 'text-success font-medium'
-                            : 'text-navy font-medium'
-                        }
+                            ? 'bg-emerald-50 text-[#1E7A4C]'
+                            : 'bg-blue-50 text-[#0066FF]'
+                        }`}
                       >
                         {formatStatus(item.status)}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-right font-medium text-navy">
+                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
                       {item.kurangBayar !== 0 ? formatRupiah(item.kurangBayar) : 'Nihil'}
                     </td>
-                    <td className="py-3 pl-3 text-right text-[var(--text-muted)] whitespace-nowrap">
+                    <td className="py-3 pl-3 text-right text-slate-500 font-mono text-xs whitespace-nowrap">
                       {item.bpeNomor ?? '-'}
                     </td>
                   </tr>

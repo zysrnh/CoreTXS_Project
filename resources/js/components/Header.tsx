@@ -8,7 +8,6 @@ interface HeaderProps {
   onOpenVendorModal?: () => void;
   showSearch?: boolean;
   showSandboxActions?: boolean;
-  extraAction?: React.ReactNode;
 }
 
 function getInitial(name: string): string {
@@ -23,7 +22,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenVendorModal,
   showSearch = false,
   showSandboxActions = false,
-  extraAction,
 }) => {
   const { student, sandbox, switchRole, resetCurrentCase } = useCoretax();
 
@@ -37,60 +35,63 @@ export const Header: React.FC<HeaderProps> = ({
     : '';
 
   return (
-    <header className="space-y-4 no-print">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[32px] font-bold leading-tight text-navy">{pageTitle}</h1>
+    <header className="bg-white border-b border-slate-200 no-print">
+      <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 truncate">{pageTitle}</h1>
+          {sandbox && (
+            <p className="text-xs text-slate-500 truncate mt-0.5">{sandbox.caseTitle}</p>
+          )}
+        </div>
 
-        <div className="glass-tile !rounded-pill p-2 pr-4 inline-flex items-center gap-3 max-w-full">
+        <div className="flex items-center gap-3 max-w-full">
           <span
             aria-hidden="true"
-            className="w-8 h-8 rounded-pill bg-navy text-paper text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+            className="w-9 h-9 rounded-full bg-[#0066FF] text-white text-sm font-semibold inline-flex items-center justify-center shrink-0"
           >
             {getInitial(student.nama)}
           </span>
-          <div className="flex flex-wrap items-baseline gap-2 min-w-0">
-            <span className="text-[15px] font-medium text-navy truncate">{student.nama}</span>
-            <span className="text-[13px] text-[var(--text-muted)] shrink-0">{student.nim}</span>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-slate-900 truncate">{student.nama}</div>
+            <div className="text-xs text-slate-500">{student.nim}</div>
           </div>
         </div>
       </div>
 
-      {(showSandboxActions || extraAction) && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {showSandboxActions && sandbox && (
+        <div className="px-4 sm:px-6 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            {showSandboxActions && sandbox && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => switchRole(isImpersonating ? 'OP' : 'BADAN')}
-                  className="btn-secondary max-w-full"
-                >
-                  <span className="truncate max-w-[200px]">{activeTaxpayerName}</span>
-                </button>
+            <button
+              type="button"
+              onClick={() => switchRole(isImpersonating ? 'OP' : 'BADAN')}
+              className="btn-secondary max-w-full"
+            >
+              <span className="truncate max-w-[220px]">
+                {isImpersonating ? 'Mode Badan: ' : 'Mode OP: '}
+                {activeTaxpayerName}
+              </span>
+            </button>
 
-                {onOpenVendorModal && (
-                  <button type="button" onClick={onOpenVendorModal} className="btn-secondary">
-                    Simulasi vendor
-                  </button>
-                )}
-
-                <button type="button" onClick={resetCurrentCase} className="btn-secondary">
-                  Reset
-                </button>
-              </>
+            {onOpenVendorModal && (
+              <button type="button" onClick={onOpenVendorModal} className="btn-secondary">
+                Simulasi vendor
+              </button>
             )}
-            {extraAction}
+
+            <button type="button" onClick={resetCurrentCase} className="btn-secondary">
+              Reset kasus
+            </button>
           </div>
 
           {showSearch && onSearchChange && (
-            <div className="w-full sm:w-[260px]">
+            <div className="w-full sm:w-64">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Cari dokumen"
+                placeholder="Cari dokumen..."
                 aria-label="Cari dokumen"
-                className="input-field"
+                className="input-field bg-white"
               />
             </div>
           )}

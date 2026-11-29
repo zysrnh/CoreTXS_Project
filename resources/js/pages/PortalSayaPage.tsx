@@ -33,132 +33,126 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">
-          <div className="space-y-3">
-            <h2 className="text-[20px] font-semibold text-navy">Wajib pajak badan</h2>
-            <div className="glass p-6 md:p-8 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">Nama</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.namaBadan}</div>
-                </div>
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">NPWP</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.npwpBadan16}</div>
-                </div>
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">NITKU</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.nitku22}</div>
-                </div>
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">Status PKP</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">
-                    {profile.isPkp ? 'Aktif' : 'Non-PKP'}
-                  </div>
-                </div>
-                <div className="sm:col-span-2 p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">KLU dan alamat</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.klu}</div>
-                  <div className="text-[13px] text-[var(--text-muted)] mt-1">{profile.alamat}</div>
+          <div className="card-surface p-6 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">Wajib pajak badan</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">Nama</div>
+                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.namaBadan}</div>
+              </div>
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">NPWP</div>
+                <div className="text-sm font-mono font-semibold text-slate-900 mt-1">{profile.npwpBadan16}</div>
+              </div>
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">NITKU</div>
+                <div className="text-sm font-mono font-semibold text-slate-900 mt-1">{profile.nitku22}</div>
+              </div>
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">Status PKP</div>
+                <div className="text-sm font-semibold text-slate-900 mt-1">
+                  {profile.isPkp ? 'Aktif' : 'Non-PKP'}
                 </div>
               </div>
+              <div className="sm:col-span-2 tile-surface p-4">
+                <div className="text-xs text-slate-400">KLU dan alamat</div>
+                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.klu}</div>
+                <div className="text-xs text-slate-500 mt-1">{profile.alamat}</div>
+              </div>
+            </div>
 
-              <div className="flex items-center justify-between gap-4 pt-2">
-                <span className="text-[15px] text-navy">
-                  {sandbox.activeRole === 'BADAN' ? 'Aktif' : 'Tidak aktif'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => switchRole('BADAN')}
-                  disabled={sandbox.activeRole === 'BADAN'}
-                  className="btn-secondary"
-                >
-                  Gunakan badan
-                </button>
-              </div>
+            <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
+              <span className="text-sm text-slate-600">
+                {sandbox.activeRole === 'BADAN' ? 'Sedang aktif' : 'Tidak aktif'}
+              </span>
+              <button
+                type="button"
+                onClick={() => switchRole('BADAN')}
+                disabled={sandbox.activeRole === 'BADAN'}
+                className="btn-secondary"
+              >
+                Gunakan badan
+              </button>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="text-[20px] font-semibold text-navy">Wajib pajak pribadi</h2>
-            <div className="glass p-6 md:p-8 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">Nama</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.namaOp}</div>
-                </div>
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">NPWP</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.npwpOp16}</div>
-                </div>
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                  <div className="text-[13px] text-[var(--text-muted)]">PTKP</div>
-                  <div className="text-[15px] font-medium text-navy mt-1">{profile.ptkpStatus}</div>
-                </div>
+          <div className="card-surface p-6 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">Wajib pajak pribadi</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">Nama</div>
+                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.namaOp}</div>
               </div>
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">NPWP</div>
+                <div className="text-sm font-mono font-semibold text-slate-900 mt-1">{profile.npwpOp16}</div>
+              </div>
+              <div className="tile-surface p-4">
+                <div className="text-xs text-slate-400">PTKP</div>
+                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.ptkpStatus}</div>
+              </div>
+            </div>
 
-              <div className="flex items-center justify-between gap-4 pt-2">
-                <span className="text-[15px] text-navy">
-                  {sandbox.activeRole === 'OP' ? 'Aktif' : 'Tidak aktif'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => switchRole('OP')}
-                  disabled={sandbox.activeRole === 'OP'}
-                  className="btn-secondary"
-                >
-                  Gunakan pribadi
-                </button>
-              </div>
+            <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
+              <span className="text-sm text-slate-600">
+                {sandbox.activeRole === 'OP' ? 'Sedang aktif' : 'Tidak aktif'}
+              </span>
+              <button
+                type="button"
+                onClick={() => switchRole('OP')}
+                disabled={sandbox.activeRole === 'OP'}
+                className="btn-secondary"
+              >
+                Gunakan pribadi
+              </button>
             </div>
           </div>
         </div>
 
         <div className="lg:col-span-5 space-y-6">
-          <div className="space-y-3">
-            <h2 className="text-[20px] font-semibold text-navy">Kode otorisasi</h2>
-            <div className="glass p-6 md:p-8 space-y-4">
-              <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                <div className="text-[13px] text-[var(--text-muted)]">Passphrase aktif</div>
-                <div className="text-[15px] font-semibold text-navy mt-1">
-                  {sandbox.profile.passphrase}
-                </div>
+          <div className="card-surface p-6 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">Kode otorisasi</h2>
+            <div className="tile-surface p-4">
+              <div className="text-xs text-slate-400">Passphrase aktif</div>
+              <div className="text-sm font-mono font-bold text-slate-900 mt-1">
+                {sandbox.profile.passphrase}
+              </div>
+            </div>
+
+            <form onSubmit={handlePassUpdate} className="space-y-3.5">
+              <div>
+                <input
+                  type="text"
+                  value={newPass}
+                  onChange={(e) => {
+                    setNewPass(e.target.value);
+                    if (passMsg) setPassMsg(null);
+                  }}
+                  placeholder="Passphrase baru"
+                  aria-label="Passphrase baru"
+                  className="input-field"
+                />
+                {passMsg && (
+                  <p
+                    role={passMsg.ok ? 'status' : 'alert'}
+                    className={`mt-2 text-xs font-medium ${passMsg.ok ? 'text-[#1E7A4C]' : 'text-[#B3261E]'}`}
+                  >
+                    {passMsg.text}
+                  </p>
+                )}
               </div>
 
-              <form onSubmit={handlePassUpdate} className="space-y-4">
-                <div>
-                  <input
-                    type="text"
-                    value={newPass}
-                    onChange={(e) => {
-                      setNewPass(e.target.value);
-                      if (passMsg) setPassMsg(null);
-                    }}
-                    placeholder="Passphrase baru"
-                    aria-label="Passphrase baru"
-                    className="input-field"
-                  />
-                  {passMsg && (
-                    <p
-                      role={passMsg.ok ? 'status' : 'alert'}
-                      className={`mt-2 text-[13px] ${passMsg.ok ? 'text-success' : 'text-danger'}`}
-                    >
-                      {passMsg.text}
-                    </p>
-                  )}
-                </div>
-
-                <button type="submit" className="btn-primary w-full">
-                  Simpan
-                </button>
-              </form>
-            </div>
+              <button type="submit" className="btn-primary w-full">
+                Simpan
+              </button>
+            </form>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="text-[20px] font-semibold text-navy">Praktikan</h2>
-            <div className="glass p-6 md:p-8 space-y-2">
-              <div className="text-[15px] font-semibold text-navy">{student.nama}</div>
-              <div className="text-[13px] text-[var(--text-muted)]">NIM {student.nim}</div>
+          <div className="card-surface p-6 space-y-1.5">
+            <div className="text-xs font-medium text-slate-400">Praktikan</div>
+            <div className="text-base font-bold text-slate-900">{student.nama}</div>
+            <div className="text-xs text-slate-500">
+              {student.nim} • {student.email ?? `${student.nim.toLowerCase()}@fellow.lpkia.ac.id`}
             </div>
           </div>
         </div>
@@ -175,23 +169,21 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass p-6 space-y-2">
-          <div className="text-[13px] text-[var(--text-muted)]">Total debit</div>
-          <div className="text-[20px] font-semibold text-navy">{formatRupiah(totalDebit)}</div>
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs text-slate-400">Total debit</div>
+          <div className="text-xl font-bold text-slate-900">{formatRupiah(totalDebit)}</div>
         </div>
-        <div className="glass p-6 space-y-2">
-          <div className="text-[13px] text-[var(--text-muted)]">Total kredit</div>
-          <div className="text-[20px] font-semibold text-navy">{formatRupiah(totalKredit)}</div>
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs text-slate-400">Total kredit</div>
+          <div className="text-xl font-bold text-[#1E7A4C]">{formatRupiah(totalKredit)}</div>
         </div>
-        <div className="glass p-6 space-y-2">
-          <div className="text-[13px] text-[var(--text-muted)]">Saldo deposit</div>
-          <div className="text-[20px] font-semibold text-navy">
-            {formatRupiah(sandbox.depositBalance)}
-          </div>
+        <div className="rounded-2xl bg-[#0066FF] text-white p-5 space-y-1">
+          <div className="text-xs text-blue-100">Saldo deposit</div>
+          <div className="text-xl font-bold">{formatRupiah(sandbox.depositBalance)}</div>
         </div>
       </div>
 
-      <div className="glass p-6 md:p-8 space-y-6">
+      <div className="card-surface p-6 space-y-5">
         <div className="flex flex-wrap gap-2">
           {([
             { id: 'ALL', label: 'Semua' },
@@ -203,10 +195,10 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
               key={tab.id}
               type="button"
               onClick={() => setLedgerFilter(tab.id)}
-              className={`min-h-[44px] px-4 rounded-sm text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
+              className={`h-10 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
                 ledgerFilter === tab.id
-                  ? 'bg-paper text-navy font-semibold border border-navy'
-                  : 'bg-transparent text-[var(--text-muted)] border border-[var(--line)]'
+                  ? 'bg-[#0066FF] text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
               {tab.label}
@@ -215,15 +207,9 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
         </div>
 
         {filteredLedger.length === 0 ? (
-          <div className="py-6 text-center space-y-4">
-            <p className="text-[15px] text-[var(--text-muted)]">
-              Belum ada mutasi pada kategori ini.
-            </p>
-            <button
-              type="button"
-              onClick={() => setLedgerFilter('ALL')}
-              className="btn-secondary"
-            >
+          <div className="py-6 text-center space-y-3">
+            <p className="text-sm text-slate-400">Belum ada mutasi pada kategori ini.</p>
+            <button type="button" onClick={() => setLedgerFilter('ALL')} className="btn-secondary">
               Tampilkan semua
             </button>
           </div>
@@ -231,7 +217,7 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
                   <th className="py-3 pr-4">Tanggal</th>
                   <th className="py-3 px-3">Referensi</th>
                   <th className="py-3 px-3">KAP-KJS</th>
@@ -241,20 +227,18 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
                   <th className="py-3 pl-3 text-right">Kredit</th>
                 </tr>
               </thead>
-              <tbody className="text-[15px]">
+              <tbody className="text-sm divide-y divide-slate-100">
                 {filteredLedger.map((entry) => (
-                  <tr key={entry.id} className="border-b border-[var(--line)] last:border-b-0">
-                    <td className="py-3 pr-4 text-[var(--text-muted)] whitespace-nowrap">
-                      {entry.tanggal}
-                    </td>
-                    <td className="py-3 px-3 text-navy">{entry.referensi}</td>
-                    <td className="py-3 px-3 text-[var(--text-muted)]">{entry.kapKjs}</td>
-                    <td className="py-3 px-3 text-[var(--text-muted)]">{entry.masaPajak}</td>
-                    <td className="py-3 px-3 text-navy">{entry.deskripsi}</td>
-                    <td className="py-3 px-3 text-right text-navy font-medium">
+                  <tr key={entry.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4 text-slate-500 whitespace-nowrap">{entry.tanggal}</td>
+                    <td className="py-3 px-3 font-mono text-xs text-slate-900">{entry.referensi}</td>
+                    <td className="py-3 px-3 text-slate-500">{entry.kapKjs}</td>
+                    <td className="py-3 px-3 text-slate-500">{entry.masaPajak}</td>
+                    <td className="py-3 px-3 text-slate-900">{entry.deskripsi}</td>
+                    <td className="py-3 px-3 text-right font-medium text-slate-900">
                       {entry.debit > 0 ? formatRupiah(entry.debit) : '-'}
                     </td>
-                    <td className="py-3 pl-3 text-right text-success font-medium">
+                    <td className="py-3 pl-3 text-right font-medium text-[#1E7A4C]">
                       {entry.kredit > 0 ? formatRupiah(entry.kredit) : '-'}
                     </td>
                   </tr>

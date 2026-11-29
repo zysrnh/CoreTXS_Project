@@ -29,15 +29,13 @@ export const PaymentPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 glass p-6 md:p-8 flex flex-col justify-between gap-6">
-          <div className="space-y-2">
-            <div className="text-[15px] text-[var(--text-muted)]">Saldo deposit (411618-100)</div>
-            <div className="text-[20px] font-semibold text-navy">
-              {formatRupiah(sandbox.depositBalance)}
-            </div>
+        <div className="lg:col-span-5 rounded-2xl bg-[#0066FF] text-white p-6 flex flex-col justify-between gap-6 shadow-[0_12px_32px_rgba(0,102,255,0.2)]">
+          <div className="space-y-1">
+            <div className="text-xs text-blue-100">Saldo deposit (411618-100)</div>
+            <div className="text-2xl font-bold">{formatRupiah(sandbox.depositBalance)}</div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {[5_000_000, 10_000_000].map((val) => (
               <button
                 key={val}
@@ -53,18 +51,18 @@ export const PaymentPage: React.FC = () => {
                   });
                   simulatePayBilling(b.id);
                 }}
-                className="btn-secondary flex-1"
+                className="flex-1 h-10 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
-                Isi {formatRupiah(val)}
+                + Isi {formatRupiah(val)}
               </button>
             ))}
           </div>
         </div>
 
-        <form onSubmit={handleCreateBilling} className="lg:col-span-7 glass p-6 md:p-8 space-y-4">
+        <form onSubmit={handleCreateBilling} className="lg:col-span-7 card-surface p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="pay-kap" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="pay-kap" className="block text-xs font-medium text-slate-500 mb-1">
                 Kode akun pajak
               </label>
               <select
@@ -82,7 +80,7 @@ export const PaymentPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="pay-masa" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="pay-masa" className="block text-xs font-medium text-slate-500 mb-1">
                 Masa pajak
               </label>
               <input
@@ -96,7 +94,7 @@ export const PaymentPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="pay-nominal" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="pay-nominal" className="block text-xs font-medium text-slate-500 mb-1">
                 Nominal setoran
               </label>
               <input
@@ -112,84 +110,82 @@ export const PaymentPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-end pt-2">
-            <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+          <div className="flex justify-end pt-1">
+            <button type="submit" className="btn-primary w-full sm:w-auto">
               Buat billing
             </button>
           </div>
         </form>
       </div>
 
-      <div className="space-y-3">
-        <h2 className="text-[20px] font-semibold text-navy">Daftar billing</h2>
-        <div className="glass p-6 md:p-8">
-          {sandbox.billings.length === 0 ? (
-            <p className="py-6 text-center text-[15px] text-[var(--text-muted)]">
-              Belum ada kode billing.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
-                    <th className="py-3 pr-4">Kode billing</th>
-                    <th className="py-3 px-3">KAP-KJS</th>
-                    <th className="py-3 px-3">Jatuh tempo</th>
-                    <th className="py-3 px-3 text-right">Nominal</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 pl-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="text-[15px]">
-                  {sandbox.billings.map((b) => (
-                    <tr key={b.id} className="border-b border-[var(--line)] last:border-b-0">
-                      <td className="py-3 pr-4 font-medium text-navy whitespace-nowrap">
-                        {b.kodeBilling}
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-medium text-navy">
-                          {b.kap}-{b.kjs}
+      <div className="card-surface p-6 space-y-4">
+        <h2 className="text-lg font-bold text-slate-900">Daftar billing</h2>
+        {sandbox.billings.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">Belum ada kode billing.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                  <th className="py-3 pr-4">Kode billing</th>
+                  <th className="py-3 px-3">KAP-KJS</th>
+                  <th className="py-3 px-3">Jatuh tempo</th>
+                  <th className="py-3 px-3 text-right">Nominal</th>
+                  <th className="py-3 px-3">Status</th>
+                  <th className="py-3 pl-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="text-sm divide-y divide-slate-100">
+                {sandbox.billings.map((b) => (
+                  <tr key={b.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                      {b.kodeBilling}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-slate-900">
+                        {b.kap}-{b.kjs}
+                      </div>
+                      <div className="text-xs text-slate-400">{b.uraianKap}</div>
+                    </td>
+                    <td className="py-3 px-3 text-slate-500 whitespace-nowrap">{b.jatuhTempo}</td>
+                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
+                      {formatRupiah(b.nominal)}
+                    </td>
+                    <td className="py-3 px-3">
+                      {b.status === 'LUNAS' ? (
+                        <div>
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#1E7A4C] text-xs font-medium">
+                            Lunas
+                          </span>
+                          {b.ntpn && (
+                            <div className="font-mono text-xs text-slate-400 mt-0.5">{b.ntpn}</div>
+                          )}
                         </div>
-                        <div className="text-[13px] text-[var(--text-muted)]">{b.uraianKap}</div>
-                      </td>
-                      <td className="py-3 px-3 text-[var(--text-muted)] whitespace-nowrap">
-                        {b.jatuhTempo}
-                      </td>
-                      <td className="py-3 px-3 text-right font-medium text-navy">
-                        {formatRupiah(b.nominal)}
-                      </td>
-                      <td className="py-3 px-3">
-                        {b.status === 'LUNAS' ? (
-                          <div>
-                            <div className="text-success font-medium">Lunas</div>
-                            {b.ntpn && (
-                              <div className="text-[13px] text-[var(--text-muted)]">{b.ntpn}</div>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-danger font-medium">Belum bayar</span>
-                        )}
-                      </td>
-                      <td className="py-3 pl-3 text-right">
-                        {b.status === 'BELUM_BAYAR' ? (
-                          <button
-                            type="button"
-                            onClick={() => simulatePayBilling(b.id)}
-                            className="btn-secondary"
-                          >
-                            Bayar
-                          </button>
-                        ) : (
-                          <span className="text-[13px] text-[var(--text-muted)]">Selesai</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                      ) : (
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-red-50 text-[#B3261E] text-xs font-medium">
+                          Belum bayar
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 pl-3 text-right">
+                      {b.status === 'BELUM_BAYAR' ? (
+                        <button
+                          type="button"
+                          onClick={() => simulatePayBilling(b.id)}
+                          className="btn-secondary"
+                        >
+                          Bayar
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-400">Selesai</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

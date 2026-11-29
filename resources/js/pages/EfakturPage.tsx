@@ -48,10 +48,10 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
 
     return (
       <div className="space-y-6">
-        <form onSubmit={handleCreateDraft} className="glass p-6 md:p-8 space-y-6">
+        <form onSubmit={handleCreateDraft} className="card-surface p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="ef-nama" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="ef-nama" className="block text-xs font-medium text-slate-500 mb-1">
                 Nama pembeli
               </label>
               <input
@@ -65,7 +65,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
             </div>
 
             <div>
-              <label htmlFor="ef-npwp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="ef-npwp" className="block text-xs font-medium text-slate-500 mb-1">
                 NPWP pembeli
               </label>
               <input
@@ -80,7 +80,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ef-kode" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                <label htmlFor="ef-kode" className="block text-xs font-medium text-slate-500 mb-1">
                   Kode
                 </label>
                 <select
@@ -96,7 +96,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="ef-masa" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                <label htmlFor="ef-masa" className="block text-xs font-medium text-slate-500 mb-1">
                   Masa
                 </label>
                 <input
@@ -110,7 +110,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="ef-uraian" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="ef-uraian" className="block text-xs font-medium text-slate-500 mb-1">
                 Uraian barang atau jasa
               </label>
               <input
@@ -124,7 +124,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
             </div>
 
             <div>
-              <label htmlFor="ef-harga" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="ef-harga" className="block text-xs font-medium text-slate-500 mb-1">
                 Harga jual
               </label>
               <input
@@ -140,109 +140,105 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-sm bg-paper border border-[var(--line)] flex flex-wrap items-center justify-between gap-4">
+          <div className="tile-surface p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <div className="text-[13px] text-[var(--text-muted)]">DPP nilai lain</div>
-                <div className="text-[15px] font-semibold text-navy">
+                <div className="text-xs text-slate-400">DPP nilai lain</div>
+                <div className="text-sm font-bold text-slate-900">
                   {formatRupiah(previewPpn.dppNilaiLain)}
                 </div>
               </div>
               <div>
-                <div className="text-[13px] text-[var(--text-muted)]">PPN keluaran</div>
-                <div className="text-[15px] font-semibold text-navy">
+                <div className="text-xs text-slate-400">PPN keluaran</div>
+                <div className="text-sm font-bold text-[#0066FF]">
                   {formatRupiah(previewPpn.ppnNominal)}
                 </div>
               </div>
               <div>
-                <div className="text-[13px] text-[var(--text-muted)]">Total disetujui</div>
-                <div className="text-[15px] font-semibold text-navy">
+                <div className="text-xs text-slate-400">Total disetujui</div>
+                <div className="text-sm font-bold text-slate-900">
                   {formatRupiah(totalPkApproved)}
                 </div>
               </div>
             </div>
 
-            <button type="submit" className="btn-primary w-full sm:w-auto px-6">
-              Simpan
+            <button type="submit" className="btn-primary w-full sm:w-auto">
+              Simpan draft
             </button>
           </div>
         </form>
 
-        <div className="space-y-3">
-          <h2 className="text-[20px] font-semibold text-navy">Daftar faktur</h2>
-          <div className="glass p-6 md:p-8">
-            {outputList.length === 0 ? (
-              <div className="py-6 text-center space-y-4">
-                <p className="text-[15px] text-[var(--text-muted)]">
-                  Belum ada faktur keluaran.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
-                      <th className="py-3 pr-4">Nomor faktur</th>
-                      <th className="py-3 px-3">Pembeli</th>
-                      <th className="py-3 px-3">Kode</th>
-                      <th className="py-3 px-3 text-right">DPP</th>
-                      <th className="py-3 px-3 text-right">PPN</th>
-                      <th className="py-3 px-3">Status</th>
-                      <th className="py-3 pl-3 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-[15px]">
-                    {outputList.map((inv) => (
-                      <tr key={inv.id} className="border-b border-[var(--line)] last:border-b-0">
-                        <td className="py-3 pr-4 text-navy whitespace-nowrap">{inv.nomorFaktur}</td>
-                        <td className="py-3 px-3">
-                          <div className="font-medium text-navy">{inv.lawanNama}</div>
-                          <div className="text-[13px] text-[var(--text-muted)]">{inv.uraianBarang}</div>
-                        </td>
-                        <td className="py-3 px-3 text-navy">{inv.kodeTransaksi}</td>
-                        <td className="py-3 px-3 text-right text-[var(--text-muted)]">
-                          {formatRupiah(inv.dppNilaiLain)}
-                        </td>
-                        <td className="py-3 px-3 text-right font-medium text-navy">
-                          {formatRupiah(inv.ppnNominal)}
-                        </td>
-                        <td className="py-3 px-3">
-                          <span
-                            className={
-                              inv.status === 'APPROVED'
-                                ? 'text-success font-medium'
-                                : 'text-navy font-medium'
+        <div className="card-surface p-6 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900">Daftar faktur keluaran</h2>
+          {outputList.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-400">Belum ada faktur keluaran.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                    <th className="py-3 pr-4">Nomor faktur</th>
+                    <th className="py-3 px-3">Pembeli</th>
+                    <th className="py-3 px-3">Kode</th>
+                    <th className="py-3 px-3 text-right">DPP</th>
+                    <th className="py-3 px-3 text-right">PPN</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 pl-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm divide-y divide-slate-100">
+                  {outputList.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 pr-4 font-mono text-xs text-slate-900 whitespace-nowrap">
+                        {inv.nomorFaktur}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-slate-900">{inv.lawanNama}</div>
+                        <div className="text-xs text-slate-400">{inv.uraianBarang}</div>
+                      </td>
+                      <td className="py-3 px-3 text-slate-700">{inv.kodeTransaksi}</td>
+                      <td className="py-3 px-3 text-right text-slate-500">
+                        {formatRupiah(inv.dppNilaiLain)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-semibold text-slate-900">
+                        {formatRupiah(inv.ppnNominal)}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            inv.status === 'APPROVED'
+                              ? 'bg-emerald-50 text-[#1E7A4C]'
+                              : 'bg-blue-50 text-[#0066FF]'
+                          }`}
+                        >
+                          {inv.status === 'APPROVED' ? 'Disetujui' : 'Draft'}
+                        </span>
+                      </td>
+                      <td className="py-3 pl-3 text-right">
+                        {inv.status === 'DRAFT' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onRequestPassphrase(
+                                'Sahkan faktur',
+                                `${inv.lawanNama} (${formatRupiah(inv.ppnNominal)})`,
+                                () => approveOutputInvoice(inv.id)
+                              )
                             }
+                            className="btn-secondary"
                           >
-                            {inv.status === 'APPROVED' ? 'Disetujui' : 'Draft'}
-                          </span>
-                        </td>
-                        <td className="py-3 pl-3 text-right">
-                          {inv.status === 'DRAFT' ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onRequestPassphrase(
-                                  'Sahkan faktur',
-                                  `${inv.lawanNama} (${formatRupiah(inv.ppnNominal)})`,
-                                  () => approveOutputInvoice(inv.id)
-                                )
-                              }
-                              className="btn-secondary"
-                            >
-                              Sahkan
-                            </button>
-                          ) : (
-                            <span className="text-[13px] text-[var(--text-muted)]">Terposting</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                            Sahkan
+                          </button>
+                        ) : (
+                          <span className="text-xs text-slate-400">Terposting</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -255,24 +251,20 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="glass p-6 md:p-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="card-surface p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-[15px] text-[var(--text-muted)]">Total dikreditkan</div>
-          <div className="text-[20px] font-semibold text-navy mt-1">
-            {formatRupiah(totalPmCredit)}
-          </div>
+          <div className="text-xs text-slate-400">Total dikreditkan</div>
+          <div className="text-xl font-bold text-slate-900 mt-1">{formatRupiah(totalPmCredit)}</div>
         </div>
         <button type="button" onClick={onOpenVendorModal} className="btn-primary">
           Simulasi vendor
         </button>
       </div>
 
-      <div className="glass p-6 md:p-8">
+      <div className="card-surface p-6">
         {inputList.length === 0 ? (
-          <div className="py-6 text-center space-y-4">
-            <p className="text-[15px] text-[var(--text-muted)]">
-              Belum ada faktur pajak masukan.
-            </p>
+          <div className="py-8 text-center space-y-3">
+            <p className="text-sm text-slate-400">Belum ada faktur pajak masukan.</p>
             <button type="button" onClick={onOpenVendorModal} className="btn-secondary">
               Simulasi vendor
             </button>
@@ -281,7 +273,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
                   <th className="py-3 pr-4">Nomor faktur</th>
                   <th className="py-3 px-3">Penjual</th>
                   <th className="py-3 px-3">Masa</th>
@@ -290,19 +282,21 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
                   <th className="py-3 pl-3 text-right">Pengkreditan</th>
                 </tr>
               </thead>
-              <tbody className="text-[15px]">
+              <tbody className="text-sm divide-y divide-slate-100">
                 {inputList.map((inv) => (
-                  <tr key={inv.id} className="border-b border-[var(--line)] last:border-b-0">
-                    <td className="py-3 pr-4 text-navy whitespace-nowrap">{inv.nomorFaktur}</td>
-                    <td className="py-3 px-3">
-                      <div className="font-medium text-navy">{inv.lawanNama}</div>
-                      <div className="text-[13px] text-[var(--text-muted)]">{inv.uraianBarang}</div>
+                  <tr key={inv.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4 font-mono text-xs text-slate-900 whitespace-nowrap">
+                      {inv.nomorFaktur}
                     </td>
-                    <td className="py-3 px-3 text-[var(--text-muted)]">{inv.masaPajak}</td>
-                    <td className="py-3 px-3 text-right text-[var(--text-muted)]">
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-slate-900">{inv.lawanNama}</div>
+                      <div className="text-xs text-slate-400">{inv.uraianBarang}</div>
+                    </td>
+                    <td className="py-3 px-3 text-slate-500">{inv.masaPajak}</td>
+                    <td className="py-3 px-3 text-right text-slate-500">
                       {formatRupiah(inv.dppNilaiLain)}
                     </td>
-                    <td className="py-3 px-3 text-right font-medium text-navy">
+                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
                       {formatRupiah(inv.ppnNominal)}
                     </td>
                     <td className="py-3 pl-3 text-right">
@@ -311,7 +305,7 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
                         onClick={() => toggleInputInvoiceCreditable(inv.id)}
                         className="btn-secondary"
                       >
-                        <span className={inv.dikreditkan ? 'text-success' : 'text-[var(--text-muted)]'}>
+                        <span className={inv.dikreditkan ? 'text-[#1E7A4C]' : 'text-slate-400'}>
                           {inv.dikreditkan ? 'Dikreditkan' : 'Tidak dikreditkan'}
                         </span>
                       </button>

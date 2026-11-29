@@ -33,18 +33,18 @@ export const VendorSimModal: React.FC<VendorSimModalProps> = ({ open, onClose })
       role="dialog"
       aria-modal="true"
       aria-labelledby="vendor-modal-title"
-      className="fixed inset-0 z-50 bg-[rgba(1,30,96,0.4)] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4 no-print"
     >
-      <div className="glass w-full max-w-[400px] p-6 md:p-8 space-y-6">
+      <div className="card-surface w-full max-w-[400px] p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="vendor-modal-title" className="text-[20px] font-semibold text-navy">
+          <h2 id="vendor-modal-title" className="text-lg font-bold text-slate-900">
             Simulasi vendor
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mt-2 -mr-2 rounded-sm text-navy hover:bg-paper transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 -mt-1 -mr-1 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
           >
             <X size={20} strokeWidth={1.75} />
           </button>
@@ -83,18 +83,18 @@ export const VendorSimModal: React.FC<VendorSimModalProps> = ({ open, onClose })
             className="input-field"
           />
 
-          <div className="p-4 rounded-sm bg-paper border border-[var(--line)] space-y-2 text-[15px]">
+          <div className="tile-surface p-4 space-y-2 text-sm">
             <div className="flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">DPP nilai lain</span>
-              <span className="text-navy font-medium">{formatRupiah(preview.dppNilaiLain)}</span>
+              <span className="text-slate-500">DPP nilai lain</span>
+              <span className="text-slate-900 font-semibold">{formatRupiah(preview.dppNilaiLain)}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">PPN masukan</span>
-              <span className="text-navy font-semibold">{formatRupiah(preview.ppnNominal)}</span>
+              <span className="text-slate-500">PPN masukan</span>
+              <span className="text-[#0066FF] font-bold">{formatRupiah(preview.ppnNominal)}</span>
             </div>
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="btn-secondary">
               Batal
             </button>

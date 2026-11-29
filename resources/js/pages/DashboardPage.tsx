@@ -15,9 +15,9 @@ const formatSptKind = (jenis: SptKind): string => {
 };
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, searchQuery }) => {
-  const { sandbox } = useCoretax();
+  const { student, sandbox } = useCoretax();
 
-  if (!sandbox) return null;
+  if (!student || !sandbox) return null;
 
   const totalDebit = sandbox.ledger.reduce((s, l) => s + l.debit, 0);
   const totalKredit = sandbox.ledger.reduce((s, l) => s + l.kredit, 0);
@@ -71,81 +71,84 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass-tile p-[20px] flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <div className="text-[13px] text-[var(--text-muted)]">Saldo deposit</div>
-            <div className="text-[18px] font-semibold text-navy">
-              {formatRupiah(sandbox.depositBalance)}
-            </div>
+      {/* Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="card-surface p-5 space-y-2">
+          <div className="text-xs font-medium text-slate-400">Profil pengguna</div>
+          <div className="text-base font-bold text-slate-900 truncate">{student.nama}</div>
+          <div className="text-xs text-slate-500">
+            {student.nim} • {student.kelas}
+          </div>
+          <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 truncate">
+            WP aktif: <span className="font-semibold text-slate-900">{sandbox.activeRole === 'BADAN' ? sandbox.profile.namaBadan : sandbox.profile.namaOp}</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[#0066FF] text-white p-5 flex flex-col justify-between gap-3 shadow-[0_10px_24px_rgba(0,102,255,0.18)]">
+          <div>
+            <div className="text-xs text-blue-100">Saldo deposit</div>
+            <div className="text-xl font-bold mt-1">{formatRupiah(sandbox.depositBalance)}</div>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('pembayaran')}
-            className="btn-secondary w-full"
+            className="h-9 px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold text-center transition-colors cursor-pointer"
           >
             Kelola pembayaran
           </button>
         </div>
 
-        <div className="glass-tile p-[20px] space-y-3">
-          <div className="text-[13px] text-[var(--text-muted)]">Ringkasan status</div>
-          <div className="divide-y divide-[var(--line)] text-[15px]">
-            <div className="py-2 first:pt-0 flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">Tagihan aktif</span>
-              <span className="font-semibold text-navy">{pendingBillCount}</span>
+        <div className="card-surface p-5 space-y-2.5">
+          <div className="text-xs font-medium text-slate-400">Ringkasan status</div>
+          <div className="space-y-1.5 text-sm">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Tagihan aktif</span>
+              <span className="font-semibold text-slate-900">{pendingBillCount}</span>
             </div>
-            <div className="py-2 flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">Draft faktur</span>
-              <span className="font-semibold text-navy">{draftInvoiceCount}</span>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Draft faktur</span>
+              <span className="font-semibold text-slate-900">{draftInvoiceCount}</span>
             </div>
-            <div className="py-2 last:pb-0 flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">SPT dilaporkan</span>
-              <span className="font-semibold text-navy">{reportedSptCount}</span>
+            <div className="flex justify-between">
+              <span className="text-slate-500">SPT dilaporkan</span>
+              <span className="font-semibold text-[#1E7A4C]">{reportedSptCount}</span>
             </div>
           </div>
         </div>
 
-        <div className="glass-tile p-[20px] flex flex-col justify-between gap-4">
-          <div className="space-y-3">
-            <div className="text-[13px] text-[var(--text-muted)]">Buku besar</div>
-            <div className="divide-y divide-[var(--line)] text-[15px]">
-              <div className="py-2 first:pt-0 flex justify-between gap-2">
-                <span className="text-[var(--text-muted)]">Debit</span>
-                <span className="font-semibold text-navy">{formatRupiah(totalDebit)}</span>
+        <div className="card-surface p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-2">
+            <div className="text-xs font-medium text-slate-400">Buku besar</div>
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Debit</span>
+                <span className="font-semibold text-slate-900">{formatRupiah(totalDebit)}</span>
               </div>
-              <div className="py-2 last:pb-0 flex justify-between gap-2">
-                <span className="text-[var(--text-muted)]">Kredit</span>
-                <span className="font-semibold text-navy">{formatRupiah(totalKredit)}</span>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Kredit</span>
+                <span className="font-semibold text-[#1E7A4C]">{formatRupiah(totalKredit)}</span>
               </div>
             </div>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('portal-ledger')}
-            className="btn-secondary w-full"
+            className="text-xs font-semibold text-[#0066FF] hover:underline text-left cursor-pointer"
           >
             Lihat buku besar
           </button>
         </div>
       </div>
 
-      <div className="space-y-4">
+      {/* Dokumen Aktif */}
+      <div className="card-surface p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[18px] font-semibold text-navy">Dokumen aktif</h2>
+          <h2 className="text-lg font-bold text-slate-900">Dokumen aktif</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('efaktur-keluaran')}
-              className="btn-secondary"
-            >
+            <button type="button" onClick={() => onNavigate('efaktur-keluaran')} className="btn-secondary">
               Buat faktur
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('ebupot-pph21')}
-              className="btn-secondary"
-            >
+            <button type="button" onClick={() => onNavigate('ebupot-pph21')} className="btn-secondary">
               Buat bupot
             </button>
             <button type="button" onClick={() => onNavigate('spt')} className="btn-primary">
@@ -154,89 +157,80 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
           </div>
         </div>
 
-        <div className="glass-tile p-[20px]">
-          {pipelineRows.length === 0 ? (
-            <div className="py-6 text-center space-y-4">
-              <p className="text-[15px] text-[var(--text-muted)]">
-                Belum ada dokumen yang sesuai.
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('efaktur-keluaran')}
-                className="btn-secondary"
-              >
-                Buat faktur
-              </button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
-                    <th className="py-3 pr-4">Dokumen</th>
-                    <th className="py-3 px-3">Modul</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 px-3">Referensi</th>
-                    <th className="py-3 px-3 text-right">Nominal</th>
-                    <th className="py-3 pl-3 text-right">Aksi</th>
+        {pipelineRows.length === 0 ? (
+          <div className="py-8 text-center space-y-3">
+            <p className="text-sm text-slate-500">Belum ada dokumen yang sesuai.</p>
+            <button type="button" onClick={() => onNavigate('efaktur-keluaran')} className="btn-secondary">
+              Buat faktur
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                  <th className="py-3 pr-4">Dokumen</th>
+                  <th className="py-3 px-3">Modul</th>
+                  <th className="py-3 px-3">Status</th>
+                  <th className="py-3 px-3">Referensi</th>
+                  <th className="py-3 px-3 text-right">Nominal</th>
+                  <th className="py-3 pl-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="text-sm divide-y divide-slate-100">
+                {pipelineRows.map((row) => (
+                  <tr key={row.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4 font-medium text-slate-900">{row.nama}</td>
+                    <td className="py-3 px-3 text-slate-500">{row.modul}</td>
+                    <td className="py-3 px-3">
+                      <span
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          row.tone === 'done'
+                            ? 'bg-emerald-50 text-[#1E7A4C]'
+                            : row.tone === 'danger'
+                            ? 'bg-red-50 text-[#B3261E]'
+                            : 'bg-blue-50 text-[#0066FF]'
+                        }`}
+                      >
+                        {row.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 text-slate-500 font-mono text-xs">{row.referensi}</td>
+                    <td className="py-3 px-3 text-right font-semibold text-slate-900">{row.nominal}</td>
+                    <td className="py-3 pl-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(row.targetPage)}
+                        className="text-sm font-semibold text-[#0066FF] hover:underline cursor-pointer"
+                      >
+                        Buka
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="text-[15px]">
-                  {pipelineRows.map((row) => (
-                    <tr key={row.id} className="border-b border-[var(--line)] last:border-b-0">
-                      <td className="py-3 pr-4 font-medium text-navy">{row.nama}</td>
-                      <td className="py-3 px-3 text-[var(--text-muted)]">{row.modul}</td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={
-                            row.tone === 'done'
-                              ? 'text-success font-medium'
-                              : row.tone === 'danger'
-                              ? 'text-danger font-medium'
-                              : 'text-navy font-medium'
-                          }
-                        >
-                          {row.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-[var(--text-muted)]">{row.referensi}</td>
-                      <td className="py-3 px-3 text-right font-medium text-navy">{row.nominal}</td>
-                      <td className="py-3 pl-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onNavigate(row.targetPage)}
-                          className="min-h-[44px] px-3 text-navy font-medium underline-offset-4 hover:underline rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
-                        >
-                          Buka
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
+      {/* Aktivitas Terbaru */}
       {sandbox.activities.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-[18px] font-semibold text-navy">Aktivitas terbaru</h2>
-          <div className="glass-tile p-[20px]">
-            <div className="divide-y divide-[var(--line)]">
-              {sandbox.activities.slice(0, 6).map((act) => (
-                <div
-                  key={act.id}
-                  className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-baseline justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <div className="text-[15px] font-medium text-navy">{act.judul}</div>
-                    <div className="text-[13px] text-[var(--text-muted)]">{act.detail}</div>
-                  </div>
-                  <span className="text-[13px] text-[var(--text-muted)] shrink-0">{act.waktu}</span>
+        <div className="card-surface p-6 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900">Aktivitas terbaru</h2>
+          <div className="divide-y divide-slate-100">
+            {sandbox.activities.slice(0, 6).map((act) => (
+              <div
+                key={act.id}
+                className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-baseline justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-slate-900">{act.judul}</div>
+                  <div className="text-xs text-slate-500">{act.detail}</div>
                 </div>
-              ))}
-            </div>
+                <span className="text-xs text-slate-400 shrink-0">{act.waktu}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}

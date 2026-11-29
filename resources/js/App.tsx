@@ -14,7 +14,7 @@ import { EfakturPage } from './pages/EfakturPage';
 import { PaymentPage } from './pages/PaymentPage';
 import { PortalSayaPage } from './pages/PortalSayaPage';
 import { SptPage } from './pages/SptPage';
-import { NavPageId, SptReturn } from './types/coretax';
+import { CaseStudyPreset, NavPageId, SptReturn } from './types/coretax';
 
 const PAGE_META: Record<NavPageId, { title: string }> = {
   dashboard: { title: 'Beranda' },
@@ -29,7 +29,7 @@ const PAGE_META: Record<NavPageId, { title: string }> = {
 };
 
 const PortalShell: React.FC = () => {
-  const { student, sandbox, exitToLobby, logoutStudent } = useCoretax();
+  const { student, sandbox, cases, startPresetCase, exitToLobby, logoutStudent } = useCoretax();
   const [activePage, setActivePage] = useState<NavPageId>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
@@ -62,9 +62,9 @@ const PortalShell: React.FC = () => {
     : activePage;
 
   const pageTitle = showDosenView
-    ? 'Monitoring kelas'
+    ? 'Dashboard Dosen'
     : !sandbox
-    ? 'Studi kasus'
+    ? 'Overview & Studi Kasus'
     : PAGE_META[activePage].title;
 
   const handleSelectRoute = (route: RailRouteId) => {
@@ -83,6 +83,12 @@ const PortalShell: React.FC = () => {
     }
   };
 
+  const handleSelectCase = (preset: CaseStudyPreset) => {
+    setDosenSimulatorMode(true);
+    setActivePage('dashboard');
+    startPresetCase(preset);
+  };
+
   const requestPassphrase = (title: string, description: string, onVerified: () => void) => {
     setPassModal({
       open: true,
@@ -96,27 +102,29 @@ const PortalShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen p-3 pb-24 md:p-6">
-      <div className="glass !rounded-shell max-w-[1280px] mx-auto p-4 flex flex-col md:flex-row gap-4 items-stretch">
-        <Sidebar
-          activeRoute={activeRoute}
-          hasSandbox={Boolean(sandbox)}
-          isDosen={isDosen}
-          onSelectRoute={handleSelectRoute}
-          onLogout={logoutStudent}
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+      <Sidebar
+        activeRoute={activeRoute}
+        hasSandbox={Boolean(sandbox)}
+        activeCaseId={sandbox?.caseId}
+        cases={cases}
+        isDosen={isDosen}
+        onSelectRoute={handleSelectRoute}
+        onSelectCase={handleSelectCase}
+        onLogout={logoutStudent}
+      />
+
+      <main className="flex-1 min-w-0 flex flex-col">
+        <Header
+          pageTitle={pageTitle}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onOpenVendorModal={() => setVendorModalOpen(true)}
+          showSearch={Boolean(sandbox) && activePage === 'dashboard'}
+          showSandboxActions={Boolean(sandbox)}
         />
 
-        <main className="w-full flex-1 min-w-0 py-4 px-2 md:px-6 space-y-6">
-          <Header
-            pageTitle={pageTitle}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onOpenVendorModal={() => setVendorModalOpen(true)}
-            showSearch={Boolean(sandbox) && activePage === 'dashboard'}
-            showSandboxActions={Boolean(sandbox)}
-          />
-
-          <section>
+        <section className="p-4 sm:p-6 space-y-5">
             {showDosenView ? (
               <DosenDashboardPage />
             ) : !sandbox ? (
@@ -160,7 +168,6 @@ const PortalShell: React.FC = () => {
             )}
           </section>
         </main>
-      </div>
 
       <PassphraseModal
         open={passModal.open}

@@ -65,18 +65,16 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
 
     return (
       <div className="space-y-6">
-        <div className="glass p-6 md:p-8 space-y-6">
-          <div className="flex flex-wrap gap-2">
+        <div className="card-surface p-6 space-y-5">
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
                 setMode21('TER');
                 setPenghasilanInput('25000000');
               }}
-              className={`min-h-[44px] px-4 rounded-sm text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
-                mode21 === 'TER'
-                  ? 'bg-paper text-navy font-semibold border border-navy'
-                  : 'bg-transparent text-[var(--text-muted)] border border-[var(--line)]'
+              className={`px-4 h-9 rounded-lg transition-colors cursor-pointer ${
+                mode21 === 'TER' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
               }`}
             >
               Bulanan TER
@@ -87,20 +85,18 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
                 setMode21('TAHUNAN');
                 setPenghasilanInput('750000000');
               }}
-              className={`min-h-[44px] px-4 rounded-sm text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
-                mode21 === 'TAHUNAN'
-                  ? 'bg-paper text-navy font-semibold border border-navy'
-                  : 'bg-transparent text-[var(--text-muted)] border border-[var(--line)]'
+              className={`px-4 h-9 rounded-lg transition-colors cursor-pointer ${
+                mode21 === 'TAHUNAN' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
               }`}
             >
               Tahunan pasal 17
             </button>
           </div>
 
-          <form onSubmit={handleSubmit21} className="space-y-6">
+          <form onSubmit={handleSubmit21} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label htmlFor="bp-nama" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                <label htmlFor="bp-nama" className="block text-xs font-medium text-slate-500 mb-1">
                   Nama penerima
                 </label>
                 <input
@@ -114,7 +110,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
               </div>
 
               <div>
-                <label htmlFor="bp-npwp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                <label htmlFor="bp-npwp" className="block text-xs font-medium text-slate-500 mb-1">
                   NPWP
                 </label>
                 <input
@@ -128,7 +124,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
               </div>
 
               <div>
-                <label htmlFor="bp-ptkp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                <label htmlFor="bp-ptkp" className="block text-xs font-medium text-slate-500 mb-1">
                   Status PTKP
                 </label>
                 <select
@@ -146,7 +142,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
               </div>
 
               <div>
-                <label htmlFor="bp-bruto" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                <label htmlFor="bp-bruto" className="block text-xs font-medium text-slate-500 mb-1">
                   {mode21 === 'TER' ? 'Bruto bulanan' : 'Neto setahun'}
                 </label>
                 <input
@@ -163,82 +159,80 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
             </div>
 
             {mode21 === 'TER' ? (
-              <div className="p-4 rounded-sm bg-paper border border-[var(--line)] flex flex-wrap items-center justify-between gap-4">
+              <div className="tile-surface p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap gap-6">
                   <div>
-                    <div className="text-[13px] text-[var(--text-muted)]">Kategori TER</div>
-                    <div className="text-[15px] font-semibold text-navy">
+                    <div className="text-xs text-slate-400">Kategori TER</div>
+                    <div className="text-sm font-bold text-slate-900">
                       Kategori {terPreview.kategori}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[13px] text-[var(--text-muted)]">Tarif</div>
-                    <div className="text-[15px] font-semibold text-navy">
-                      {terPreview.tarifPersen}%
-                    </div>
+                    <div className="text-xs text-slate-400">Tarif</div>
+                    <div className="text-sm font-bold text-[#0066FF]">{terPreview.tarifPersen}%</div>
                   </div>
                   <div>
-                    <div className="text-[13px] text-[var(--text-muted)]">PPh 21 terutang</div>
-                    <div className="text-[15px] font-semibold text-navy">
+                    <div className="text-xs text-slate-400">PPh 21 terutang</div>
+                    <div className="text-sm font-bold text-slate-900">
                       {formatRupiah(terPreview.pphTerutang)}
                     </div>
                   </div>
                 </div>
 
-                <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+                <button type="submit" className="btn-primary w-full sm:w-auto">
                   Terbitkan
                 </button>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                    <div className="text-[13px] text-[var(--text-muted)]">PTKP ({ptkp})</div>
-                    <div className="text-[15px] font-semibold text-navy mt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="tile-surface p-4">
+                    <div className="text-xs text-slate-400">PTKP ({ptkp})</div>
+                    <div className="text-sm font-bold text-slate-900 mt-1">
                       {formatRupiah(annualPreview.ptkpNominal)}
                     </div>
                   </div>
-                  <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                    <div className="text-[13px] text-[var(--text-muted)]">PKP setahun</div>
-                    <div className="text-[15px] font-semibold text-navy mt-1">
+                  <div className="tile-surface p-4">
+                    <div className="text-xs text-slate-400">PKP setahun</div>
+                    <div className="text-sm font-bold text-slate-900 mt-1">
                       {formatRupiah(annualPreview.pkpNominal)}
                     </div>
                   </div>
-                  <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                    <div className="text-[13px] text-[var(--text-muted)]">PPh 21 setahun</div>
-                    <div className="text-[15px] font-semibold text-navy mt-1">
+                  <div className="tile-surface p-4">
+                    <div className="text-xs text-slate-400">PPh 21 setahun</div>
+                    <div className="text-sm font-bold text-[#0066FF] mt-1">
                       {formatRupiah(annualPreview.pphSetahun)}
                     </div>
                   </div>
-                  <div className="p-4 rounded-sm bg-paper border border-[var(--line)]">
-                    <div className="text-[13px] text-[var(--text-muted)]">Estimasi per bulan</div>
-                    <div className="text-[15px] font-semibold text-navy mt-1">
+                  <div className="tile-surface p-4">
+                    <div className="text-xs text-slate-400">Estimasi per bulan</div>
+                    <div className="text-sm font-bold text-slate-900 mt-1">
                       {formatRupiah(annualPreview.estimasiPerBulan)}
                     </div>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-sm bg-paper border border-[var(--line)] overflow-x-auto">
+                <div className="tile-surface p-4 overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
+                      <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
                         <th className="py-2 pr-4">Lapisan tarif</th>
                         <th className="py-2 px-3 text-right">PKP</th>
                         <th className="py-2 px-3 text-right">Tarif</th>
                         <th className="py-2 pl-3 text-right">PPh</th>
                       </tr>
                     </thead>
-                    <tbody className="text-[15px]">
+                    <tbody className="text-sm divide-y divide-slate-200/70">
                       {annualPreview.layers.map((ly) => (
-                        <tr key={ly.label} className="border-b border-[var(--line)] last:border-b-0">
-                          <td className="py-2 pr-4 text-navy">{ly.label}</td>
-                          <td className="py-2 px-3 text-right text-[var(--text-muted)]">
+                        <tr key={ly.label}>
+                          <td className="py-2 pr-4 text-slate-900">{ly.label}</td>
+                          <td className="py-2 px-3 text-right text-slate-500">
                             {formatRupiah(ly.taxableSlice)}
                           </td>
-                          <td className="py-2 px-3 text-right text-navy">
+                          <td className="py-2 px-3 text-right text-slate-700">
                             {Math.round(ly.rate * 100)}%
                           </td>
-                          <td className="py-2 pl-3 text-right font-medium text-navy">
+                          <td className="py-2 pl-3 text-right font-semibold text-slate-900">
                             {formatRupiah(ly.taxAmount)}
                           </td>
                         </tr>
@@ -248,7 +242,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
                 </div>
 
                 <div className="flex justify-end">
-                  <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+                  <button type="submit" className="btn-primary w-full sm:w-auto">
                     Terbitkan
                   </button>
                 </div>
@@ -257,51 +251,51 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </form>
         </div>
 
-        <div className="space-y-3">
-          <h2 className="text-[20px] font-semibold text-navy">Daftar bukti potong</h2>
-          <div className="glass p-6 md:p-8">
-            {pph21List.length === 0 ? (
-              <p className="py-6 text-center text-[15px] text-[var(--text-muted)]">
-                Belum ada bukti potong PPh 21.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
-                      <th className="py-3 pr-4">Nomor</th>
-                      <th className="py-3 px-3">Penerima</th>
-                      <th className="py-3 px-3">Skema</th>
-                      <th className="py-3 px-3 text-right">Bruto</th>
-                      <th className="py-3 px-3 text-right">Tarif</th>
-                      <th className="py-3 pl-3 text-right">PPh</th>
+        <div className="card-surface p-6 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900">Daftar bukti potong</h2>
+          {pph21List.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-400">
+              Belum ada bukti potong PPh 21.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                    <th className="py-3 pr-4">Nomor</th>
+                    <th className="py-3 px-3">Penerima</th>
+                    <th className="py-3 px-3">Skema</th>
+                    <th className="py-3 px-3 text-right">Bruto</th>
+                    <th className="py-3 px-3 text-right">Tarif</th>
+                    <th className="py-3 pl-3 text-right">PPh</th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm divide-y divide-slate-100">
+                  {pph21List.map((b) => (
+                    <tr key={b.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 pr-4 font-mono text-xs text-slate-900 whitespace-nowrap">
+                        {b.nomorBupot}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-slate-900">{b.penerimaNama}</div>
+                        <div className="text-xs text-slate-400">{b.uraian}</div>
+                      </td>
+                      <td className="py-3 px-3 text-slate-500">
+                        {b.ptkpStatus} {b.terKategori ? `TER ${b.terKategori}` : 'Pasal 17'}
+                      </td>
+                      <td className="py-3 px-3 text-right text-slate-500">
+                        {formatRupiah(b.penghasilanBruto)}
+                      </td>
+                      <td className="py-3 px-3 text-right text-slate-700">{b.tarifPersen}%</td>
+                      <td className="py-3 pl-3 text-right font-semibold text-slate-900">
+                        {formatRupiah(b.pphTerutang)}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="text-[15px]">
-                    {pph21List.map((b) => (
-                      <tr key={b.id} className="border-b border-[var(--line)] last:border-b-0">
-                        <td className="py-3 pr-4 text-navy whitespace-nowrap">{b.nomorBupot}</td>
-                        <td className="py-3 px-3">
-                          <div className="font-medium text-navy">{b.penerimaNama}</div>
-                          <div className="text-[13px] text-[var(--text-muted)]">{b.uraian}</div>
-                        </td>
-                        <td className="py-3 px-3 text-[var(--text-muted)]">
-                          {b.ptkpStatus} {b.terKategori ? `TER ${b.terKategori}` : 'Pasal 17'}
-                        </td>
-                        <td className="py-3 px-3 text-right text-[var(--text-muted)]">
-                          {formatRupiah(b.penghasilanBruto)}
-                        </td>
-                        <td className="py-3 px-3 text-right text-navy">{b.tarifPersen}%</td>
-                        <td className="py-3 pl-3 text-right font-medium text-navy">
-                          {formatRupiah(b.pphTerutang)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -330,10 +324,10 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmitUnif} className="glass p-6 md:p-8 space-y-6">
+      <form onSubmit={handleSubmitUnif} className="card-surface p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="unif-jenis" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="unif-jenis" className="block text-xs font-medium text-slate-500 mb-1">
               Jenis PPh
             </label>
             <select
@@ -357,7 +351,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </div>
 
           <div>
-            <label htmlFor="unif-nama" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="unif-nama" className="block text-xs font-medium text-slate-500 mb-1">
               Nama penerima
             </label>
             <input
@@ -371,7 +365,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </div>
 
           <div>
-            <label htmlFor="unif-npwp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="unif-npwp" className="block text-xs font-medium text-slate-500 mb-1">
               NPWP
             </label>
             <input
@@ -385,7 +379,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </div>
 
           <div>
-            <label htmlFor="unif-uraian" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="unif-uraian" className="block text-xs font-medium text-slate-500 mb-1">
               Uraian objek
             </label>
             <input
@@ -399,7 +393,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </div>
 
           <div>
-            <label htmlFor="unif-bruto" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="unif-bruto" className="block text-xs font-medium text-slate-500 mb-1">
               Nilai bruto
             </label>
             <input
@@ -415,7 +409,7 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </div>
 
           <div>
-            <label htmlFor="unif-tarif" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="unif-tarif" className="block text-xs font-medium text-slate-500 mb-1">
               Tarif (%)
             </label>
             <input
@@ -432,61 +426,61 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
           </div>
         </div>
 
-        <div className="p-4 rounded-sm bg-paper border border-[var(--line)] flex flex-wrap items-center justify-between gap-4">
+        <div className="tile-surface p-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[13px] text-[var(--text-muted)]">PPh dipotong</div>
-            <div className="text-[15px] font-semibold text-navy">{formatRupiah(unifTax)}</div>
+            <div className="text-xs text-slate-400">PPh dipotong</div>
+            <div className="text-sm font-bold text-[#0066FF]">{formatRupiah(unifTax)}</div>
           </div>
 
-          <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+          <button type="submit" className="btn-primary w-full sm:w-auto">
             Terbitkan
           </button>
         </div>
       </form>
 
-      <div className="space-y-3">
-        <h2 className="text-[20px] font-semibold text-navy">Daftar bukti potong</h2>
-        <div className="glass p-6 md:p-8">
-          {unifList.length === 0 ? (
-            <p className="py-6 text-center text-[15px] text-[var(--text-muted)]">
-              Belum ada bukti potong unifikasi.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
-                    <th className="py-3 pr-4">Nomor</th>
-                    <th className="py-3 px-3">Penerima</th>
-                    <th className="py-3 px-3">Jenis</th>
-                    <th className="py-3 px-3 text-right">DPP</th>
-                    <th className="py-3 pl-3 text-right">PPh</th>
+      <div className="card-surface p-6 space-y-4">
+        <h2 className="text-lg font-bold text-slate-900">Daftar bukti potong</h2>
+        {unifList.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">
+            Belum ada bukti potong unifikasi.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                  <th className="py-3 pr-4">Nomor</th>
+                  <th className="py-3 px-3">Penerima</th>
+                  <th className="py-3 px-3">Jenis</th>
+                  <th className="py-3 px-3 text-right">DPP</th>
+                  <th className="py-3 pl-3 text-right">PPh</th>
+                </tr>
+              </thead>
+              <tbody className="text-sm divide-y divide-slate-100">
+                {unifList.map((b) => (
+                  <tr key={b.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 pr-4 font-mono text-xs text-slate-900 whitespace-nowrap">
+                      {b.nomorBupot}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-slate-900">{b.penerimaNama}</div>
+                      <div className="text-xs text-slate-400">{b.uraian}</div>
+                    </td>
+                    <td className="py-3 px-3 text-slate-500">
+                      {b.category === 'PPH23' ? 'PPh 23' : 'PPh 4(2)'} ({b.tarifPersen}%)
+                    </td>
+                    <td className="py-3 px-3 text-right text-slate-500">
+                      {formatRupiah(b.penghasilanBruto)}
+                    </td>
+                    <td className="py-3 pl-3 text-right font-semibold text-slate-900">
+                      {formatRupiah(b.pphTerutang)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="text-[15px]">
-                  {unifList.map((b) => (
-                    <tr key={b.id} className="border-b border-[var(--line)] last:border-b-0">
-                      <td className="py-3 pr-4 text-navy whitespace-nowrap">{b.nomorBupot}</td>
-                      <td className="py-3 px-3">
-                        <div className="font-medium text-navy">{b.penerimaNama}</div>
-                        <div className="text-[13px] text-[var(--text-muted)]">{b.uraian}</div>
-                      </td>
-                      <td className="py-3 px-3 text-[var(--text-muted)]">
-                        {b.category === 'PPH23' ? 'PPh 23' : 'PPh 4(2)'} ({b.tarifPersen}%)
-                      </td>
-                      <td className="py-3 px-3 text-right text-[var(--text-muted)]">
-                        {formatRupiah(b.penghasilanBruto)}
-                      </td>
-                      <td className="py-3 pl-3 text-right font-medium text-navy">
-                        {formatRupiah(b.pphTerutang)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

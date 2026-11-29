@@ -63,10 +63,10 @@ export const SptPage: React.FC<SptPageProps> = ({
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleCreateDraft} className="glass p-6 md:p-8 space-y-6">
+      <form onSubmit={handleCreateDraft} className="card-surface p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="spt-jenis" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="spt-jenis" className="block text-xs font-medium text-slate-500 mb-1">
               Jenis SPT
             </label>
             <select
@@ -82,7 +82,7 @@ export const SptPage: React.FC<SptPageProps> = ({
           </div>
 
           <div>
-            <label htmlFor="spt-masa" className="block text-[13px] text-[var(--text-muted)] mb-2">
+            <label htmlFor="spt-masa" className="block text-xs font-medium text-slate-500 mb-1">
               Masa pajak
             </label>
             <input
@@ -97,7 +97,7 @@ export const SptPage: React.FC<SptPageProps> = ({
 
           {jenis === 'PPH_TAHUNAN_OP' ? (
             <div>
-              <label htmlFor="spt-neto" className="block text-[13px] text-[var(--text-muted)] mb-2">
+              <label htmlFor="spt-neto" className="block text-xs font-medium text-slate-500 mb-1">
                 Penghasilan neto setahun ({sandbox.profile.ptkpStatus})
               </label>
               <input
@@ -118,13 +118,14 @@ export const SptPage: React.FC<SptPageProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[var(--line)]">
-          <div className="text-[15px] text-navy">
-            Saldo deposit: <span className="font-semibold">{formatRupiah(sandbox.depositBalance)}</span>
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100">
+          <div className="text-sm text-slate-600">
+            Saldo deposit:{' '}
+            <span className="font-bold text-slate-900">{formatRupiah(sandbox.depositBalance)}</span>
           </div>
 
           {jenis === 'PPH_TAHUNAN_OP' && (
-            <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+            <button type="submit" className="btn-primary w-full sm:w-auto">
               Buat konsep
             </button>
           )}
@@ -133,134 +134,124 @@ export const SptPage: React.FC<SptPageProps> = ({
         {feedback && (
           <p
             role={feedback.ok ? 'status' : 'alert'}
-            className={`text-[13px] ${feedback.ok ? 'text-success' : 'text-danger'}`}
+            className={`text-xs font-medium ${feedback.ok ? 'text-[#1E7A4C]' : 'text-[#B3261E]'}`}
           >
             {feedback.text}
           </p>
         )}
       </form>
 
-      <div className="space-y-3">
-        <h2 className="text-[20px] font-semibold text-navy">Daftar SPT</h2>
-        <div className="glass p-6 md:p-8">
-          {sandbox.spts.length === 0 ? (
-            <p className="py-6 text-center text-[15px] text-[var(--text-muted)]">
-              Belum ada konsep SPT.
-            </p>
-          ) : (
-            <div className="divide-y divide-[var(--line)]">
-              {sandbox.spts.map((spt) => (
-                <div
-                  key={spt.id}
-                  className="py-4 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-3 text-[15px]">
-                      <span className="font-semibold text-navy">
-                        {formatSptKind(spt.jenis)} ({spt.masaPajak})
-                      </span>
-                      <span
-                        className={
-                          spt.status === 'DILAPORKAN'
-                            ? 'text-success font-medium'
-                            : 'text-navy font-medium'
-                        }
-                      >
-                        {formatSptStatus(spt.status)}
-                      </span>
-                    </div>
-
-                    {spt.jenis === 'PPN_MASA' && (
-                      <div className="text-[13px] text-[var(--text-muted)] flex flex-wrap gap-4">
-                        <span>Keluaran: {formatRupiah(spt.pajakKeluaran ?? 0)}</span>
-                        <span>Masukan: {formatRupiah(spt.pajakMasukan ?? 0)}</span>
-                      </div>
-                    )}
-
-                    {spt.jenis === 'PPH_TAHUNAN_OP' && (
-                      <div className="text-[13px] text-[var(--text-muted)] flex flex-wrap gap-4">
-                        <span>Neto: {formatRupiah(spt.penghasilanNeto ?? 0)}</span>
-                        <span>PTKP: {formatRupiah(spt.ptkpNominal ?? 0)}</span>
-                        <span>PKP: {formatRupiah(spt.pkpNominal ?? 0)}</span>
-                        <span>Kredit: {formatRupiah(spt.kreditPajak ?? 0)}</span>
-                      </div>
-                    )}
-
-                    <div className="text-[15px] font-medium">
-                      {spt.kurangBayar > 0 ? (
-                        <span className="text-danger">
-                          Kurang bayar {formatRupiah(spt.kurangBayar)}
-                        </span>
-                      ) : spt.kurangBayar < 0 ? (
-                        <span className="text-success">
-                          Lebih bayar {formatRupiah(Math.abs(spt.kurangBayar))}
-                        </span>
-                      ) : (
-                        <span className="text-navy">Nihil</span>
-                      )}
-                      {spt.bpeNomor && (
-                        <span className="ml-3 text-[13px] text-[var(--text-muted)]">
-                          {spt.bpeNomor}
-                        </span>
-                      )}
-                    </div>
+      <div className="card-surface p-6 space-y-4">
+        <h2 className="text-lg font-bold text-slate-900">Daftar SPT</h2>
+        {sandbox.spts.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400">Belum ada konsep SPT.</p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {sandbox.spts.map((spt) => (
+              <div
+                key={spt.id}
+                className="py-4 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                    <span className="font-bold text-slate-900">
+                      {formatSptKind(spt.jenis)} ({spt.masaPajak})
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        spt.status === 'DILAPORKAN'
+                          ? 'bg-emerald-50 text-[#1E7A4C]'
+                          : 'bg-blue-50 text-[#0066FF]'
+                      }`}
+                    >
+                      {formatSptStatus(spt.status)}
+                    </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {spt.status === 'KONSEP' && spt.kurangBayar <= 0 && (
+                  {spt.jenis === 'PPN_MASA' && (
+                    <div className="text-xs text-slate-500 flex flex-wrap gap-4">
+                      <span>Keluaran: {formatRupiah(spt.pajakKeluaran ?? 0)}</span>
+                      <span>Masukan: {formatRupiah(spt.pajakMasukan ?? 0)}</span>
+                    </div>
+                  )}
+
+                  {spt.jenis === 'PPH_TAHUNAN_OP' && (
+                    <div className="text-xs text-slate-500 flex flex-wrap gap-4">
+                      <span>Neto: {formatRupiah(spt.penghasilanNeto ?? 0)}</span>
+                      <span>PTKP: {formatRupiah(spt.ptkpNominal ?? 0)}</span>
+                      <span>PKP: {formatRupiah(spt.pkpNominal ?? 0)}</span>
+                      <span>Kredit: {formatRupiah(spt.kreditPajak ?? 0)}</span>
+                    </div>
+                  )}
+
+                  <div className="text-sm font-semibold">
+                    {spt.kurangBayar > 0 ? (
+                      <span className="text-[#B3261E]">
+                        Kurang bayar {formatRupiah(spt.kurangBayar)}
+                      </span>
+                    ) : spt.kurangBayar < 0 ? (
+                      <span className="text-[#1E7A4C]">
+                        Lebih bayar {formatRupiah(Math.abs(spt.kurangBayar))}
+                      </span>
+                    ) : (
+                      <span className="text-slate-700">Nihil</span>
+                    )}
+                    {spt.bpeNomor && (
+                      <span className="ml-3 font-mono text-xs text-slate-400">{spt.bpeNomor}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {spt.status === 'KONSEP' && spt.kurangBayar <= 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSubmitWithMethod(spt, 'BILLING')}
+                      className="btn-primary"
+                    >
+                      Lapor
+                    </button>
+                  )}
+
+                  {spt.status === 'KONSEP' && spt.kurangBayar > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSubmitWithMethod(spt, 'DEPOSIT')}
+                        className="btn-primary"
+                      >
+                        Bayar deposit
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleSubmitWithMethod(spt, 'BILLING')}
                         className="btn-secondary"
                       >
-                        Lapor
+                        Buat billing
                       </button>
-                    )}
+                    </>
+                  )}
 
-                    {spt.status === 'KONSEP' && spt.kurangBayar > 0 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleSubmitWithMethod(spt, 'DEPOSIT')}
-                          className="btn-secondary"
-                        >
-                          Bayar deposit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSubmitWithMethod(spt, 'BILLING')}
-                          className="btn-secondary"
-                        >
-                          Buat billing
-                        </button>
-                      </>
-                    )}
+                  {spt.status === 'MENUNGGU_PEMBAYARAN' && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('pembayaran')}
+                      className="btn-primary"
+                    >
+                      Bayar
+                    </button>
+                  )}
 
-                    {spt.status === 'MENUNGGU_PEMBAYARAN' && (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('pembayaran')}
-                        className="btn-secondary"
-                      >
-                        Bayar
-                      </button>
-                    )}
-
-                    {spt.status === 'DILAPORKAN' && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenBpe(spt)}
-                        className="btn-secondary"
-                      >
-                        Cetak BPE
-                      </button>
-                    )}
-                  </div>
+                  {spt.status === 'DILAPORKAN' && (
+                    <button type="button" onClick={() => onOpenBpe(spt)} className="btn-secondary">
+                      Cetak BPE
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
