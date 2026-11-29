@@ -5,6 +5,7 @@ import { Header } from './components/Header';
 import { LoginGate } from './components/LoginGate';
 import { PassphraseModal } from './components/PassphraseModal';
 import { RailRouteId, Sidebar } from './components/Sidebar';
+import { SimulationStepper } from './components/SimulationStepper';
 import { VendorSimModal } from './components/VendorSimModal';
 import { CoretaxProvider, useCoretax } from './context/CoretaxContext';
 import { DashboardPage } from './pages/DashboardPage';
@@ -29,12 +30,14 @@ const PAGE_META: Record<NavPageId, { title: string }> = {
 };
 
 const PortalShell: React.FC = () => {
-  const { student, sandbox, cases, startPresetCase, exitToLobby, logoutStudent } = useCoretax();
+  const { student, sandbox, cases, startPresetCase, logoutStudent } = useCoretax();
   const [activePage, setActivePage] = useState<NavPageId>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
   const [bpeSpt, setBpeSpt] = useState<SptReturn | null>(null);
   const [dosenTab, setDosenTab] = useState<'monitoring' | 'mahasiswa' | 'kasus'>('monitoring');
+  const [viewingCaseLobby, setViewingCaseLobby] = useState(false);
+  const [focusedCaseId, setFocusedCaseId] = useState<string | null>(null);
 
   const [passModal, setPassModal] = useState<{
     open: boolean;
@@ -54,6 +57,7 @@ const PortalShell: React.FC = () => {
 
   const isDosen = student.role === 'dosen' || student.kelas === 'DOSEN';
   const showDosenView = isDosen;
+  const showCaseLobby = !showDosenView && (!sandbox || viewingCaseLobby);
 
   const activeRoute: RailRouteId = showDosenView
     ? dosenTab === 'mahasiswa'
@@ -61,7 +65,7 @@ const PortalShell: React.FC = () => {
       : dosenTab === 'kasus'
       ? 'dosen-kasus'
       : 'dosen'
-    : !sandbox
+    : showCaseLobby
     ? 'studi-kasus'
     : activePage;
 
@@ -71,8 +75,8 @@ const PortalShell: React.FC = () => {
       : dosenTab === 'kasus'
       ? 'Kelola studi kasus'
       : 'Monitoring mahasiswa'
-    : !sandbox
-    ? 'Overview & Studi Kasus'
+    : showCaseLobby
+    ? 'Detail Studi Kasus'
     : PAGE_META[activePage].title;
 
   const handleSelectRoute = (route: RailRouteId) => {
@@ -92,17 +96,25 @@ const PortalShell: React.FC = () => {
       return;
     }
     if (route === 'studi-kasus') {
-      if (sandbox) exitToLobby();
+      setFocusedCaseId(sandbox?.caseId ?? null);
+      setViewingCaseLobby(true);
       return;
     }
     if (!sandbox && cases[0]) {
       startPresetCase(cases[0]);
     }
+    setViewingCaseLobby(false);
     setActivePage(route);
   };
 
   const handleSelectCase = (preset: CaseStudyPreset) => {
     if (isDosen) return;
+    setFocusedCaseId(preset.id);
+    setViewingCaseLobby(true);
+  };
+
+  const handleStartPresetFromLobby = (preset: CaseStudyPreset) => {
+    setViewingCaseLobby(false);
     setActivePage('dashboard');
     startPresetCase(preset);
   };
@@ -138,17 +150,29 @@ const PortalShell: React.FC = () => {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenVendorModal={() => setVendorModalOpen(true)}
-          showSearch={!showDosenView && Boolean(sandbox) && activePage === 'dashboard'}
-          showSandboxActions={!showDosenView && Boolean(sandbox)}
+          showSearch={!showDosenView && !showCaseLobby && Boolean(sandbox) && activePage === 'dashboard'}
+          showSandboxActions={!showDosenView && !showCaseLobby && Boolean(sandbox)}
         />
 
         <section key={`${activeRoute}-${sandbox?.caseId ?? 'none'}`} className="p-4 sm:p-6 space-y-5 animate-page-enter">
             {showDosenView ? (
               <DosenDashboardPage subView={dosenTab} />
-            ) : !sandbox ? (
-              <CaseLobby />
+            ) : showCaseLobby ? (
+              <CaseLobby
+                focusedCaseId={focusedCaseId}
+                activeSandboxCaseId={sandbox?.caseId ?? null}
+                onStartPreset={handleStartPresetFromLobby}
+                onContinueActive={() => setViewingCaseLobby(false)}
+              />
             ) : (
               <>
+                <SimulationStepper
+                  onNavigate={setActivePage}
+                  onOpenCaseDetail={() => {
+                    setFocusedCaseId(sandbox?.caseId ?? null);
+                    setViewingCaseLobby(true);
+                  }}
+                />
                 {activePage === 'dashboard' && (
                   <DashboardPage onNavigate={setActivePage} searchQuery={searchQuery} />
                 )}

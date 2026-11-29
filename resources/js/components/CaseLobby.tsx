@@ -1,15 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CustomSelect } from './CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
-import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
+import { CaseStudyPreset, PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
 import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
 
 const PTKP_LIST: PtkpStatus[] = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3'];
 
-export const CaseLobby: React.FC = () => {
+interface CaseLobbyProps {
+  focusedCaseId?: string | null;
+  activeSandboxCaseId?: string | null;
+  onStartPreset?: (preset: CaseStudyPreset) => void;
+  onContinueActive?: () => void;
+}
+
+export const CaseLobby: React.FC<CaseLobbyProps> = ({
+  focusedCaseId,
+  activeSandboxCaseId,
+  onStartPreset,
+  onContinueActive,
+}) => {
   const { student, cases, startPresetCase, startCustomCase } = useCoretax();
   const [activeTab, setActiveTab] = useState<'preset' | 'custom'>('preset');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(cases[0]?.id ?? '');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    focusedCaseId ?? activeSandboxCaseId ?? cases[0]?.id ?? ''
+  );
+
+  useEffect(() => {
+    if (focusedCaseId) {
+      setSelectedPresetId(focusedCaseId);
+      setActiveTab('preset');
+    }
+  }, [focusedCaseId]);
 
   const [judul, setJudul] = useState('Studi kasus perpajakan');
   const [namaOp, setNamaOp] = useState('Rizky Pratama');
@@ -102,19 +123,88 @@ export const CaseLobby: React.FC = () => {
               </div>
             </div>
 
-            {activeTab === 'preset' && (
-              <button
-                type="button"
-                disabled={!selectedPreset}
-                onClick={() => selectedPreset && startPresetCase(selectedPreset)}
-                className="h-11 px-6 rounded-xl bg-[#F2F1EF] hover:bg-white text-[#011E60] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
-              >
-                Mulai simulasi
-              </button>
+            {activeTab === 'preset' && selectedPreset && (
+              activeSandboxCaseId === selectedPreset.id && onContinueActive ? (
+                <button
+                  type="button"
+                  onClick={onContinueActive}
+                  className="h-11 px-6 rounded-xl bg-[#F7B700] hover:bg-[#ffd043] text-[#011E60] text-sm font-bold transition-colors cursor-pointer"
+                >
+                  Lanjutkan simulasi
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onStartPreset ? onStartPreset(selectedPreset) : startPresetCase(selectedPreset)
+                  }
+                  className="h-11 px-6 rounded-xl bg-[#F2F1EF] hover:bg-white text-[#011E60] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  Kerjakan simulasi
+                </button>
+              )
             )}
           </div>
         </div>
       </div>
+
+      {/* Detail Soal Lengkap untuk Kasus Terpilih */}
+      {activeTab === 'preset' && selectedPreset && (
+        <div className="card-surface p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#011E60]/10 pb-4">
+            <div>
+              <div className="text-xs font-semibold text-[#6A7FC0]">Detail soal studi kasus</div>
+              <h2 className="text-lg font-bold text-[#011E60] mt-0.5">{selectedPreset.judul}</h2>
+            </div>
+            <span className="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-[#011E60]/8 text-[#011E60]">
+              {selectedPreset.fokusMateri || 'Praktikum Coretax'}
+            </span>
+          </div>
+
+          <p className="text-sm text-[#011E60]/80 leading-relaxed">{selectedPreset.deskripsi}</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-[#F2F1EF]/70 space-y-1.5">
+              <div className="font-bold text-[#011E60]">Data WP Orang Pribadi (PIC)</div>
+              <div className="text-[#011E60]/80">{selectedPreset.profile.namaOp}</div>
+              <div className="text-[#011E60]/60 font-mono">NPWP: {selectedPreset.profile.npwpOp16}</div>
+              <div className="text-[#011E60]/60">PTKP: {selectedPreset.profile.ptkpStatus}</div>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F2F1EF]/70 space-y-1.5">
+              <div className="font-bold text-[#011E60]">Data WP Badan</div>
+              <div className="text-[#011E60]/80">{selectedPreset.profile.namaBadan}</div>
+              <div className="text-[#011E60]/60 font-mono">NPWP: {selectedPreset.profile.npwpBadan16}</div>
+              <div className="text-[#011E60]/60">
+                Status: {selectedPreset.profile.isPkp ? 'PKP Aktif' : 'Non-PKP'}
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F2F1EF]/70 space-y-1.5">
+              <div className="font-bold text-[#011E60]">Bekal awal & passphrase</div>
+              <div className="text-[#011E60]/80">
+                Saldo Deposit: <strong>{formatRupiah(selectedPreset.initialDeposit)}</strong>
+              </div>
+              <div className="text-[#011E60]/60">
+                Dokumen awal: {selectedPreset.seedInvoices.length} faktur, {selectedPreset.seedBupots.length} bukti potong
+              </div>
+              <div className="text-[#011E60]/60">
+                Passphrase: <code className="font-semibold text-[#011E60]">{selectedPreset.profile.passphrase}</code>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#011E60]/[0.03] border border-[#011E60]/10 space-y-2">
+            <div className="text-xs font-bold text-[#011E60]">Alur pengerjaan (6 langkah)</div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs text-[#011E60]/75">
+              <div>1. Cek/isi saldo deposit</div>
+              <div>2. Buat faktur / bupot</div>
+              <div>3. Buat konsep SPT</div>
+              <div>4. Posting data SPT</div>
+              <div>5. Bayar deposit / billing</div>
+              <div>6. Lapor & cetak BPE</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Case List Card */}
       <div className="card-surface p-6 space-y-5">

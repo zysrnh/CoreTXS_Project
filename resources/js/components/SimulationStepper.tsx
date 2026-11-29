@@ -1,0 +1,156 @@
+import React from 'react';
+import { BookOpenCheck, CheckCircle2 } from 'lucide-react';
+import { useCoretax } from '../context/CoretaxContext';
+import { NavPageId } from '../types/coretax';
+
+interface SimulationStepperProps {
+  onNavigate: (page: NavPageId) => void;
+  onOpenCaseDetail: () => void;
+}
+
+export const SimulationStepper: React.FC<SimulationStepperProps> = ({
+  onNavigate,
+  onOpenCaseDetail,
+}) => {
+  const { sandbox } = useCoretax();
+  if (!sandbox) return null;
+
+  const hasDeposit =
+    sandbox.depositBalance > 0 ||
+    sandbox.ledger.some((l) => l.kategori === 'DEPOSIT' && l.kredit > 0);
+  const hasDocs =
+    sandbox.invoices.some((i) => i.direction === 'KELUARAN' && i.status === 'APPROVED') ||
+    sandbox.bupots.some((b) => b.status === 'TERBIT');
+  const hasConcept = sandbox.spts.length > 0;
+  const hasPosted = sandbox.spts.some((s) => s.posted || s.status !== 'KONSEP');
+  const reported = sandbox.spts.some((s) => s.status === 'DILAPORKAN');
+  const paid = reported || sandbox.billings.some((b) => b.status === 'LUNAS');
+  const hasBpe = sandbox.spts.some((s) => s.status === 'DILAPORKAN' && Boolean(s.bpeNomor));
+
+  const docRoute: NavPageId = sandbox.activeRole === 'BADAN' ? 'efaktur-keluaran' : 'ebupot-pph21';
+
+  const steps: { number: number; short: string; title: string; done: boolean; route: NavPageId }[] =
+    [
+      {
+        number: 1,
+        short: 'Deposit',
+        title: 'Isi saldo deposit pajak',
+        done: hasDeposit,
+        route: 'pembayaran',
+      },
+      {
+        number: 2,
+        short: 'Faktur / Bupot',
+        title: 'Terbitkan faktur keluaran atau bukti potong',
+        done: hasDocs,
+        route: docRoute,
+      },
+      {
+        number: 3,
+        short: 'Konsep SPT',
+        title: 'Buat konsep SPT',
+        done: hasConcept,
+        route: 'spt',
+      },
+      {
+        number: 4,
+        short: 'Posting SPT',
+        title: 'Posting data prepopulated ke SPT',
+        done: hasPosted,
+        route: 'spt',
+      },
+      {
+        number: 5,
+        short: 'Pembayaran',
+        title: 'Bayar tagihan via deposit / billing',
+        done: paid,
+        route: 'spt',
+      },
+      {
+        number: 6,
+        short: 'Lapor & BPE',
+        title: 'Lapor SPT dan terbitkan BPE',
+        done: hasBpe,
+        route: 'spt',
+      },
+    ];
+
+  const doneCount = steps.filter((s) => s.done).length;
+  const percent = Math.round((doneCount / steps.length) * 100);
+  const currentStep = steps.find((s) => !s.done) ?? null;
+
+  return (
+    <div className="card-surface p-4 sm:p-5 space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${
+              currentStep
+                ? 'bg-[#011E60] text-white'
+                : 'bg-emerald-50 text-[#1E7A4C]'
+            }`}
+          >
+            {currentStep ? `Step ${currentStep.number} dari ${steps.length}` : 'Selesai · 6/6'}
+          </span>
+          <span className="text-sm font-semibold text-[#011E60]">
+            {currentStep ? currentStep.title : 'Seluruh langkah simulasi selesai dan BPE terbit'}
+          </span>
+          <span className="text-xs font-semibold text-[#6A7FC0]">({percent}%)</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenCaseDetail}
+          className="btn-secondary text-xs h-9 px-3 gap-1.5"
+        >
+          <BookOpenCheck size={14} />
+          Detail soal
+        </button>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="h-1.5 w-full rounded-full bg-[#011E60]/10 overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ease-out ${
+            percent === 100 ? 'bg-[#1E7A4C]' : 'bg-[#011E60]'
+          }`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+
+      {/* 6 Clickable Step Pills */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        {steps.map((step) => {
+          const isCurrent = currentStep?.number === step.number;
+          return (
+            <button
+              key={step.number}
+              type="button"
+              onClick={() => onNavigate(step.route)}
+              className={`px-2.5 py-2 rounded-xl text-left text-xs transition-all duration-150 flex items-center gap-2 cursor-pointer border ${
+                step.done
+                  ? 'bg-emerald-50/70 border-emerald-200 text-[#1E7A4C] font-semibold'
+                  : isCurrent
+                  ? 'bg-[#011E60] border-[#011E60] text-white font-semibold'
+                  : 'bg-[#F2F1EF]/65 border-[#011E60]/10 text-[#011E60]/65 hover:bg-[#F2F1EF]'
+              }`}
+            >
+              {step.done ? (
+                <CheckCircle2 size={14} className="shrink-0" />
+              ) : (
+                <span
+                  className={`w-4 h-4 rounded-full text-[10px] font-bold inline-flex items-center justify-center shrink-0 ${
+                    isCurrent ? 'bg-[#F7B700] text-[#011E60]' : 'bg-[#011E60]/12 text-[#011E60]/70'
+                  }`}
+                >
+                  {step.number}
+                </span>
+              )}
+              <span className="truncate">{step.short}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
