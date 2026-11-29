@@ -7,6 +7,18 @@ export function formatRupiah(amount: number): string {
   return amount < 0 ? `-Rp${formatted}` : `Rp${formatted}`;
 }
 
+/** Format digit string/number with Indonesian dot thousand separators (e.g. 5000000 -> 5.000.000). */
+export function formatThousands(value: string | number): string {
+  const digits = String(value).replace(/\D/g, '');
+  if (!digits) return '';
+  return new Intl.NumberFormat('id-ID').format(Number(digits));
+}
+
+/** Strip all non-digit characters for clean numeric state storage. */
+export function parseDigits(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
 export interface PpnResult {
   hargaJual: number;
   dppNilaiLain: number;

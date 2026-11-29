@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useCoretax } from '../context/CoretaxContext';
 import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
-import { formatRupiah } from '../utils/taxCalculator';
+import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
 
 interface OverviewData {
   summary: {
@@ -307,11 +307,10 @@ export const DosenDashboardPage: React.FC = () => {
                     Deposit awal (Rp)
                   </label>
                   <input
-                    type="number"
-                    min={0}
-                    step={500000}
-                    value={initialDeposit}
-                    onChange={(e) => setInitialDeposit(e.target.value)}
+                    type="text"
+                    inputMode="numeric"
+                    value={formatThousands(initialDeposit)}
+                    onChange={(e) => setInitialDeposit(parseDigits(e.target.value))}
                     className="input-field bg-white"
                   />
                 </div>

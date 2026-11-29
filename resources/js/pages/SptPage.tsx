@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCoretax } from '../context/CoretaxContext';
 import { NavPageId, SptKind, SptReturn } from '../types/coretax';
-import { formatRupiah } from '../utils/taxCalculator';
+import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
 
 interface SptPageProps {
   onRequestPassphrase: (title: string, desc: string, onVerified: () => void) => void;
@@ -102,10 +102,10 @@ export const SptPage: React.FC<SptPageProps> = ({
               </label>
               <input
                 id="spt-neto"
-                type="number"
-                step={5000000}
-                value={annualNeto}
-                onChange={(e) => setAnnualNeto(e.target.value)}
+                type="text"
+                inputMode="numeric"
+                value={formatThousands(annualNeto)}
+                onChange={(e) => setAnnualNeto(parseDigits(e.target.value))}
                 className="input-field"
               />
             </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCoretax } from '../context/CoretaxContext';
 import { KAP_KJS_OPTIONS } from '../data/taxRules';
-import { formatRupiah } from '../utils/taxCalculator';
+import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
 
 export const PaymentPage: React.FC = () => {
   const { sandbox, createManualBilling, simulatePayBilling } = useCoretax();
@@ -99,11 +99,10 @@ export const PaymentPage: React.FC = () => {
               </label>
               <input
                 id="pay-nominal"
-                type="number"
-                min={10000}
-                step={500000}
-                value={nominal}
-                onChange={(e) => setNominal(e.target.value)}
+                type="text"
+                inputMode="numeric"
+                value={formatThousands(nominal)}
+                onChange={(e) => setNominal(parseDigits(e.target.value))}
                 required
                 className="input-field"
               />

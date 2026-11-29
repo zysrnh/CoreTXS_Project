@@ -5,6 +5,8 @@ import {
   calculatePph21AnnualUuHpp,
   calculatePph21Ter,
   formatRupiah,
+  formatThousands,
+  parseDigits,
 } from '../utils/taxCalculator';
 
 interface EbupotPageProps {
@@ -147,11 +149,10 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
                 </label>
                 <input
                   id="bp-bruto"
-                  type="number"
-                  min={0}
-                  step={1000000}
-                  value={penghasilanInput}
-                  onChange={(e) => setPenghasilanInput(e.target.value)}
+                  type="text"
+                  inputMode="numeric"
+                  value={formatThousands(penghasilanInput)}
+                  onChange={(e) => setPenghasilanInput(parseDigits(e.target.value))}
                   required
                   className="input-field"
                 />
@@ -398,11 +399,10 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
             </label>
             <input
               id="unif-bruto"
-              type="number"
-              min={1000}
-              step={500000}
-              value={brutoUnif}
-              onChange={(e) => setBrutoUnif(e.target.value)}
+              type="text"
+              inputMode="numeric"
+              value={formatThousands(brutoUnif)}
+              onChange={(e) => setBrutoUnif(parseDigits(e.target.value))}
               required
               className="input-field"
             />

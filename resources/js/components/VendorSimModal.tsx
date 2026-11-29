@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { useCoretax } from '../context/CoretaxContext';
-import { calculatePpn, formatRupiah } from '../utils/taxCalculator';
+import { calculatePpn, formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
 
 interface VendorSimModalProps {
   open: boolean;
@@ -72,11 +72,10 @@ export const VendorSimModal: React.FC<VendorSimModalProps> = ({ open, onClose })
           />
 
           <input
-            type="number"
-            min={100000}
-            step={500000}
-            value={hargaJual}
-            onChange={(e) => setHargaJual(e.target.value)}
+            type="text"
+            inputMode="numeric"
+            value={formatThousands(hargaJual)}
+            onChange={(e) => setHargaJual(parseDigits(e.target.value))}
             placeholder="Harga jual"
             aria-label="Harga jual"
             required

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCoretax } from '../context/CoretaxContext';
 import { InvoiceCode } from '../types/coretax';
-import { calculatePpn, formatRupiah } from '../utils/taxCalculator';
+import { calculatePpn, formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
 
 interface EfakturPageProps {
   subView: 'keluaran' | 'masukan';
@@ -129,11 +129,10 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
               </label>
               <input
                 id="ef-harga"
-                type="number"
-                min={1000}
-                step={1000000}
-                value={hargaJual}
-                onChange={(e) => setHargaJual(e.target.value)}
+                type="text"
+                inputMode="numeric"
+                value={formatThousands(hargaJual)}
+                onChange={(e) => setHargaJual(parseDigits(e.target.value))}
                 required
                 className="input-field"
               />
