@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\CaseStudy;
 use App\Models\Student;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,6 +23,10 @@ class DatabaseSeeder extends Seeder
 
         foreach ($students as $row) {
             $row['email'] = strtolower($row['nim']) . '@fellow.lpkia.ac.id';
+            $existing = Student::where('nim', $row['nim'])->first();
+            if (!$existing || empty($existing->password)) {
+                $row['password'] = Hash::make($row['nim']);
+            }
             Student::updateOrCreate(['nim' => $row['nim']], $row);
         }
 

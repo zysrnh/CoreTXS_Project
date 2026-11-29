@@ -3,11 +3,9 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useCoretax } from '../context/CoretaxContext';
 
 export const LoginGate: React.FC = () => {
-  const { loginWithEmail, registerFellowPassword } = useCoretax();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const { loginWithEmail } = useCoretax();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -25,15 +23,10 @@ export const LoginGate: React.FC = () => {
     e.preventDefault();
     if (submitting) return;
     setSubmitting(true);
-
-    const res =
-      mode === 'login'
-        ? await loginWithEmail(email, password)
-        : await registerFellowPassword(email, password, confirmPassword);
-
+    const res = await loginWithEmail(email, password);
     setSubmitting(false);
     if (!res.ok) {
-      setError(res.message ?? 'Gagal masuk.');
+      setError(res.message ?? 'Email atau password salah.');
       return;
     }
     setError('');
@@ -131,18 +124,14 @@ export const LoginGate: React.FC = () => {
       </div>
 
       {/* Centered White Login Card */}
-      <div className="relative z-10 w-full max-w-[420px] my-6">
+      <div className="relative z-10 w-full max-w-[400px] my-6">
         <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_16px_48px_rgba(15,23,42,0.08)] p-8 sm:p-9 select-text">
-          <h1 className="text-2xl font-bold text-slate-900 text-center">
-            {mode === 'login' ? 'Masuk' : 'Buat password'}
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-900 text-center">Masuk</h1>
           <p className="mt-1.5 text-sm text-slate-500 text-center">
-            {mode === 'login'
-              ? 'Gunakan akun Google atau email fellow terdaftar.'
-              : 'Aktivasi akun fellow yang NIM-nya terdaftar.'}
+            Gunakan akun Google atau email fellow terdaftar.
           </p>
 
-          {/* Option 1: Google Login */}
+          {/* Option 1: Pure Google Login (Whitelist NIM in DB) */}
           <a
             href="/auth/google/redirect"
             className="mt-6 w-full h-11 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF]"
@@ -174,34 +163,6 @@ export const LoginGate: React.FC = () => {
             <div className="h-px flex-1 bg-slate-200" />
           </div>
 
-          {/* Segmented Mode: Masuk | Buat password */}
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 text-xs font-semibold mb-4">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-              }}
-              className={`h-9 rounded-lg transition-colors cursor-pointer ${
-                mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Masuk
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setError('');
-              }}
-              className={`h-9 rounded-lg transition-colors cursor-pointer ${
-                mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Buat password
-            </button>
-          </div>
-
           {/* Option 2: Email Fellow + Password */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
@@ -219,7 +180,6 @@ export const LoginGate: React.FC = () => {
                 placeholder="250414010@fellow.lpkia.ac.id"
                 required
                 className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 transition-colors"
-                autoFocus
               />
             </div>
 
@@ -236,7 +196,7 @@ export const LoginGate: React.FC = () => {
                     setPassword(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder={mode === 'register' ? 'Minimal 6 karakter' : 'Masukkan password'}
+                  placeholder="Masukkan password"
                   required
                   className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 transition-colors"
                 />
@@ -251,26 +211,6 @@ export const LoginGate: React.FC = () => {
               </div>
             </div>
 
-            {mode === 'register' && (
-              <div>
-                <label htmlFor="confirm-input" className="block text-xs font-medium text-slate-500 mb-1">
-                  Konfirmasi password
-                </label>
-                <input
-                  id="confirm-input"
-                  type={showPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    if (error) setError('');
-                  }}
-                  placeholder="Ulangi password"
-                  required
-                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 transition-colors"
-                />
-              </div>
-            )}
-
             {error && (
               <p role="alert" className="text-xs font-medium text-[#B3261E]">
                 {error}
@@ -282,7 +222,7 @@ export const LoginGate: React.FC = () => {
               disabled={submitting}
               className="w-full h-11 rounded-xl bg-[#0066FF] hover:bg-[#0052CC] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-50"
             >
-              {submitting ? 'Memproses...' : mode === 'login' ? 'Masuk' : 'Simpan & masuk'}
+              {submitting ? 'Memproses...' : 'Masuk'}
             </button>
           </form>
         </div>
