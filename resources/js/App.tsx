@@ -129,7 +129,8 @@ const PortalShell: React.FC = () => {
     <div className="min-h-screen bg-[#F2F1EF] flex flex-col lg:flex-row">
       <Sidebar
         activeRoute={activeRoute}
-        inSimulation={!showDosenView && !showCaseLobby && Boolean(sandbox)}
+        hasSandbox={!showDosenView && Boolean(sandbox)}
+        activeCaseTitle={sandbox?.caseTitle}
         isDosen={isDosen}
         onSelectRoute={handleSelectRoute}
         onLogout={logoutStudent}
@@ -158,6 +159,7 @@ const PortalShell: React.FC = () => {
             ) : (
               <>
                 <SimulationStepper
+                  activePage={activePage}
                   onNavigate={setActivePage}
                   onOpenCaseDetail={() => {
                     setFocusedCaseId(sandbox?.caseId ?? null);

@@ -1,19 +1,11 @@
 import React, { useState } from 'react';
 import {
-  BookOpen,
-  CreditCard,
-  FileCheck2,
-  FileText,
   FolderKanban,
   GraduationCap,
-  Home,
-  Inbox,
-  Layers,
+  LayoutDashboard,
   LogOut,
   LucideIcon,
   Menu,
-  Receipt,
-  User,
   Users,
   X,
 } from 'lucide-react';
@@ -28,7 +20,8 @@ export type RailRouteId =
 
 interface SidebarProps {
   activeRoute: RailRouteId;
-  inSimulation: boolean;
+  hasSandbox: boolean;
+  activeCaseTitle?: string | null;
   isDosen: boolean;
   onSelectRoute: (route: RailRouteId) => void;
   onLogout: () => void;
@@ -39,7 +32,7 @@ interface MenuItem {
   label: string;
   icon: LucideIcon;
   dosenOnly?: boolean;
-  requiresSimulation?: boolean;
+  requiresSandbox?: boolean;
 }
 
 const UNIFIED_MENU: MenuItem[] = [
@@ -47,20 +40,13 @@ const UNIFIED_MENU: MenuItem[] = [
   { id: 'dosen-mahasiswa', label: 'Daftar mahasiswa', icon: GraduationCap, dosenOnly: true },
   { id: 'dosen-kasus', label: 'Kelola studi kasus', icon: FolderKanban, dosenOnly: true },
   { id: 'studi-kasus', label: 'Studi kasus', icon: FolderKanban },
-  { id: 'dashboard', label: 'Beranda', icon: Home, requiresSimulation: true },
-  { id: 'portal-profil', label: 'Profil pajak', icon: User, requiresSimulation: true },
-  { id: 'portal-ledger', label: 'Buku besar', icon: BookOpen, requiresSimulation: true },
-  { id: 'efaktur-keluaran', label: 'Faktur keluaran', icon: FileText, requiresSimulation: true },
-  { id: 'efaktur-masukan', label: 'Pajak masukan', icon: Inbox, requiresSimulation: true },
-  { id: 'ebupot-pph21', label: 'Bukti potong 21', icon: Receipt, requiresSimulation: true },
-  { id: 'ebupot-unifikasi', label: 'PPh unifikasi', icon: Layers, requiresSimulation: true },
-  { id: 'spt', label: 'Pelaporan SPT', icon: FileCheck2, requiresSimulation: true },
-  { id: 'pembayaran', label: 'Pembayaran', icon: CreditCard, requiresSimulation: true },
+  { id: 'dashboard', label: 'Ruang simulasi', icon: LayoutDashboard, requiresSandbox: true },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeRoute,
-  inSimulation,
+  hasSandbox,
+  activeCaseTitle,
   isDosen,
   onSelectRoute,
   onLogout,
@@ -70,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const visibleMenu = UNIFIED_MENU.filter((item) => {
     if (isDosen) return Boolean(item.dosenOnly);
     if (item.dosenOnly) return false;
-    if (item.requiresSimulation && !inSimulation) return false;
+    if (item.requiresSandbox && !hasSandbox) return false;
     return true;
   });
 
@@ -104,14 +90,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          {/* Unified Menu */}
+          {/* Menu Utama */}
           <nav
             aria-label="Menu utama"
             className={`${mobileOpen ? 'block animate-page-enter' : 'hidden'} lg:block space-y-1`}
           >
             {visibleMenu.map((item) => {
               const Icon = item.icon;
-              const active = activeRoute === item.id;
+              const active =
+                item.id === 'dashboard'
+                  ? activeRoute !== 'studi-kasus' && !isDosen
+                  : activeRoute === item.id;
 
               return (
                 <button
@@ -134,6 +123,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
               );
             })}
           </nav>
+
+          {/* Indikator Kasus Aktif */}
+          {!isDosen && hasSandbox && activeCaseTitle && (
+            <div className={`${mobileOpen ? 'block' : 'hidden'} lg:block p-3.5 rounded-xl bg-[#F2F1EF]/85 border border-[#011E60]/10 space-y-1`}>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6A7FC0]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F7B700]" />
+                Sedang dikerjakan
+              </div>
+              <div className="text-xs font-bold text-[#011E60] leading-snug">
+                {activeCaseTitle}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Logout */}

@@ -4,11 +4,25 @@ import { useCoretax } from '../context/CoretaxContext';
 import { NavPageId } from '../types/coretax';
 
 interface SimulationStepperProps {
+  activePage: NavPageId;
   onNavigate: (page: NavPageId) => void;
   onOpenCaseDetail: () => void;
 }
 
+const MODULE_TABS: { id: NavPageId; label: string }[] = [
+  { id: 'dashboard', label: 'Beranda' },
+  { id: 'portal-profil', label: 'Profil pajak' },
+  { id: 'portal-ledger', label: 'Buku besar' },
+  { id: 'efaktur-keluaran', label: 'Faktur keluaran' },
+  { id: 'efaktur-masukan', label: 'Pajak masukan' },
+  { id: 'ebupot-pph21', label: 'Bukti potong 21' },
+  { id: 'ebupot-unifikasi', label: 'PPh unifikasi' },
+  { id: 'spt', label: 'Pelaporan SPT' },
+  { id: 'pembayaran', label: 'Pembayaran' },
+];
+
 export const SimulationStepper: React.FC<SimulationStepperProps> = ({
+  activePage,
   onNavigate,
   onOpenCaseDetail,
 }) => {
@@ -147,6 +161,27 @@ export const SimulationStepper: React.FC<SimulationStepperProps> = ({
                 </span>
               )}
               <span className="truncate">{step.short}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Bar Tab Modul Simulasi */}
+      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#011E60]/10">
+        {MODULE_TABS.map((tab) => {
+          const active = activePage === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onNavigate(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#011E60] text-white font-semibold'
+                  : 'bg-[#F2F1EF]/70 text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60]'
+              }`}
+            >
+              {tab.label}
             </button>
           );
         })}
