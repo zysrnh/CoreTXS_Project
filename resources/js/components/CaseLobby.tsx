@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CustomSelect } from './CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
 import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
 import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
@@ -250,18 +251,12 @@ export const CaseLobby: React.FC = () => {
                     <label htmlFor="case-ptkp" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                       Status PTKP
                     </label>
-                    <select
-                      id="case-ptkp"
+                    <CustomSelect
                       value={ptkpStatus}
-                      onChange={(e) => setPtkpStatus(e.target.value as PtkpStatus)}
-                      className="input-field"
-                    >
-                      {PTKP_LIST.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setPtkpStatus(val as PtkpStatus)}
+                      ariaLabel="Status PTKP"
+                      options={PTKP_LIST.map((st) => ({ value: st, label: st }))}
+                    />
                   </div>
                 </div>
               </div>
@@ -318,15 +313,15 @@ export const CaseLobby: React.FC = () => {
                     />
                     <span className="text-sm text-[#011E60]">PKP aktif</span>
                   </label>
-                  <select
-                    aria-label="Peran awal"
+                  <CustomSelect
                     value={initialMode}
-                    onChange={(e) => setInitialMode(e.target.value as TaxpayerRoleMode)}
-                    className="input-field"
-                  >
-                    <option value="BADAN">WP Badan</option>
-                    <option value="OP">WP Orang Pribadi</option>
-                  </select>
+                    onChange={(val) => setInitialMode(val as TaxpayerRoleMode)}
+                    ariaLabel="Peran awal"
+                    options={[
+                      { value: 'BADAN', label: 'WP Badan' },
+                      { value: 'OP', label: 'WP Orang Pribadi' },
+                    ]}
+                  />
                 </div>
               </div>
             </div>

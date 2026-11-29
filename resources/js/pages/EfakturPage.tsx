@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CustomSelect } from '../components/CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
 import { InvoiceCode } from '../types/coretax';
 import { calculatePpn, formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
@@ -83,16 +84,16 @@ export const EfakturPage: React.FC<EfakturPageProps> = ({
                 <label htmlFor="ef-kode" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                   Kode
                 </label>
-                <select
-                  id="ef-kode"
+                <CustomSelect
                   value={kodeTransaksi}
-                  onChange={(e) => setKodeTransaksi(e.target.value as InvoiceCode)}
-                  className="input-field"
-                >
-                  <option value="04">04 - Nilai lain</option>
-                  <option value="01">01 - Tarif 12%</option>
-                  <option value="08">08 - Bebas PPN</option>
-                </select>
+                  onChange={(val) => setKodeTransaksi(val as InvoiceCode)}
+                  ariaLabel="Kode"
+                  options={[
+                    { value: '04', label: '04 - Nilai lain' },
+                    { value: '01', label: '01 - Tarif 12%' },
+                    { value: '08', label: '08 - Bebas PPN' },
+                  ]}
+                />
               </div>
 
               <div>

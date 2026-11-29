@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { CustomSelect } from '../components/CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
 import {
   HartaItem,
@@ -391,18 +392,18 @@ export const SptPage: React.FC<SptPageProps> = ({
                   aria-label="NIK"
                   className="input-field"
                 />
-                <select
+                <CustomSelect
                   value={keluargaHubungan}
-                  onChange={(e) => setKeluargaHubungan(e.target.value)}
-                  aria-label="Hubungan keluarga"
-                  className="input-field"
-                >
-                  <option>Istri</option>
-                  <option>Suami</option>
-                  <option>Anak kandung</option>
-                  <option>Anak tiri</option>
-                  <option>Orang tua</option>
-                </select>
+                  onChange={setKeluargaHubungan}
+                  ariaLabel="Hubungan keluarga"
+                  options={[
+                    { value: 'Istri', label: 'Istri' },
+                    { value: 'Suami', label: 'Suami' },
+                    { value: 'Anak kandung', label: 'Anak kandung' },
+                    { value: 'Anak tiri', label: 'Anak tiri' },
+                    { value: 'Orang tua', label: 'Orang tua' },
+                  ]}
+                />
                 <button type="button" onClick={() => addKeluarga(spt)} className="btn-secondary">
                   Tambah
                 </button>
@@ -483,16 +484,16 @@ export const SptPage: React.FC<SptPageProps> = ({
             <label htmlFor="spt-jenis" className="block text-xs font-medium text-[#011E60]/70 mb-1">
               Jenis SPT
             </label>
-            <select
-              id="spt-jenis"
+            <CustomSelect
               value={jenis}
-              onChange={(e) => setJenis(e.target.value as SptKind)}
-              className="input-field"
-            >
-              <option value="PPN_MASA">SPT Masa PPN</option>
-              <option value="PPH21_MASA">SPT Masa PPh 21</option>
-              <option value="PPH_TAHUNAN_OP">SPT Tahunan OP</option>
-            </select>
+              onChange={(val) => setJenis(val as SptKind)}
+              ariaLabel="Jenis SPT"
+              options={[
+                { value: 'PPN_MASA', label: 'SPT Masa PPN' },
+                { value: 'PPH21_MASA', label: 'SPT Masa PPh 21' },
+                { value: 'PPH_TAHUNAN_OP', label: 'SPT Tahunan OP' },
+              ]}
+            />
           </div>
 
           <div>
@@ -513,15 +514,15 @@ export const SptPage: React.FC<SptPageProps> = ({
             <label htmlFor="spt-model" className="block text-xs font-medium text-[#011E60]/70 mb-1">
               Model SPT
             </label>
-            <select
-              id="spt-model"
+            <CustomSelect
               value={modelSpt}
-              onChange={(e) => setModelSpt(e.target.value as SptModel)}
-              className="input-field"
-            >
-              <option value="NORMAL">Normal</option>
-              <option value="PEMBETULAN">Pembetulan</option>
-            </select>
+              onChange={(val) => setModelSpt(val as SptModel)}
+              ariaLabel="Model SPT"
+              options={[
+                { value: 'NORMAL', label: 'Normal' },
+                { value: 'PEMBETULAN', label: 'Pembetulan' },
+              ]}
+            />
           </div>
 
           {jenis === 'PPH_TAHUNAN_OP' && (

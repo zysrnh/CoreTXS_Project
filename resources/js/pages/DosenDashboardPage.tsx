@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { CustomSelect } from '../components/CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
 import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
 import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
@@ -407,19 +408,19 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
           className="input-field pl-9 bg-white text-sm"
         />
       </div>
-      <select
+      <CustomSelect
         value={selectedClass}
-        onChange={(e) => setSelectedClass(e.target.value)}
-        aria-label="Filter kelas"
-        className="input-field bg-white text-sm w-auto min-w-[150px]"
-      >
-        <option value="ALL">Semua kelas ({data?.summary.totalStudents ?? 0})</option>
-        {(data?.classes ?? []).map((cls) => (
-          <option key={cls} value={cls}>
-            Kelas {cls}
-          </option>
-        ))}
-      </select>
+        onChange={setSelectedClass}
+        ariaLabel="Filter kelas"
+        className="w-auto min-w-[175px]"
+        options={[
+          { value: 'ALL', label: `Semua kelas (${data?.summary.totalStudents ?? 0})` },
+          ...(data?.classes ?? []).map((cls) => ({
+            value: cls,
+            label: `Kelas ${cls}`,
+          })),
+        ]}
+      />
       <button
         type="button"
         onClick={() => void fetchOverview()}
@@ -525,17 +526,12 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[#011E60]/70 mb-1">PTKP</label>
-                    <select
+                    <CustomSelect
                       value={ptkpStatus}
-                      onChange={(e) => setPtkpStatus(e.target.value as PtkpStatus)}
-                      className="input-field bg-white"
-                    >
-                      {PTKP_LIST.map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setPtkpStatus(val as PtkpStatus)}
+                      ariaLabel="PTKP"
+                      options={PTKP_LIST.map((p) => ({ value: p, label: p }))}
+                    />
                   </div>
                 </div>
                 <div>
@@ -568,14 +564,15 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                     <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                       Mode awal
                     </label>
-                    <select
+                    <CustomSelect
                       value={initialMode}
-                      onChange={(e) => setInitialMode(e.target.value as TaxpayerRoleMode)}
-                      className="input-field bg-white"
-                    >
-                      <option value="BADAN">WP Badan</option>
-                      <option value="OP">Orang Pribadi</option>
-                    </select>
+                      onChange={(val) => setInitialMode(val as TaxpayerRoleMode)}
+                      ariaLabel="Mode awal"
+                      options={[
+                        { value: 'BADAN', label: 'WP Badan' },
+                        { value: 'OP', label: 'Orang Pribadi' },
+                      ]}
+                    />
                   </div>
                 </div>
                 <div>

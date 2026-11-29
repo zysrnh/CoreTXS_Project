@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CustomSelect } from '../components/CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
 import { KAP_KJS_OPTIONS } from '../data/taxRules';
 import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
@@ -65,18 +66,15 @@ export const PaymentPage: React.FC = () => {
               <label htmlFor="pay-kap" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                 Kode akun pajak
               </label>
-              <select
-                id="pay-kap"
-                value={selectedKapIdx}
-                onChange={(e) => setSelectedKapIdx(Number(e.target.value))}
-                className="input-field"
-              >
-                {KAP_KJS_OPTIONS.map((opt, idx) => (
-                  <option key={`${opt.kap}-${opt.kjs}`} value={idx}>
-                    {opt.kap}-{opt.kjs} - {opt.label}
-                  </option>
-                ))}
-              </select>
+              <CustomSelect
+                value={String(selectedKapIdx)}
+                onChange={(val) => setSelectedKapIdx(Number(val))}
+                ariaLabel="Kode akun pajak"
+                options={KAP_KJS_OPTIONS.map((opt, idx) => ({
+                  value: String(idx),
+                  label: `${opt.kap}-${opt.kjs} - ${opt.label}`,
+                }))}
+              />
             </div>
 
             <div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CustomSelect } from '../components/CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
 import { PtkpStatus } from '../types/coretax';
 import {
@@ -129,18 +130,12 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
                 <label htmlFor="bp-ptkp" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                   Status PTKP
                 </label>
-                <select
-                  id="bp-ptkp"
+                <CustomSelect
                   value={ptkp}
-                  onChange={(e) => setPtkp(e.target.value as PtkpStatus)}
-                  className="input-field"
-                >
-                  {PTKP_OPTS.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setPtkp(val as PtkpStatus)}
+                  ariaLabel="Status PTKP"
+                  options={PTKP_OPTS.map((p) => ({ value: p, label: p }))}
+                />
               </div>
 
               <div>
@@ -331,11 +326,10 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
             <label htmlFor="unif-jenis" className="block text-xs font-medium text-[#011E60]/60 mb-1">
               Jenis PPh
             </label>
-            <select
-              id="unif-jenis"
+            <CustomSelect
               value={jenisUnif}
-              onChange={(e) => {
-                const val = e.target.value as 'PPH23' | 'PPH4_AYAT2';
+              onChange={(raw) => {
+                const val = raw as 'PPH23' | 'PPH4_AYAT2';
                 setJenisUnif(val);
                 setRateUnif(val === 'PPH23' ? '2' : '10');
                 setUraianUnif(
@@ -344,11 +338,12 @@ export const EbupotPage: React.FC<EbupotPageProps> = ({ subView, onRequestPassph
                     : 'Sewa Gedung Kantor (PPh Final 4 ayat 2)'
                 );
               }}
-              className="input-field"
-            >
-              <option value="PPH23">PPh Pasal 23</option>
-              <option value="PPH4_AYAT2">PPh Final Pasal 4 ayat 2</option>
-            </select>
+              ariaLabel="Jenis PPh"
+              options={[
+                { value: 'PPH23', label: 'PPh Pasal 23' },
+                { value: 'PPH4_AYAT2', label: 'PPh Final Pasal 4 ayat 2' },
+              ]}
+            />
           </div>
 
           <div>
