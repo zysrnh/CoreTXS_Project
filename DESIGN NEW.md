@@ -53,6 +53,7 @@ Turunan yang diperbolehkan:
 | `--glass` | `rgba(255, 255, 255, 0.55)` | Isi panel kaca |
 | `--glass-tile` | `rgba(255, 255, 255, 0.6)` | Isi tile di dalam panel |
 | `--glass-line` | `rgba(255, 255, 255, 0.65)` | Border kaca |
+| `--paper-muted` | `rgba(242, 241, 239, 0.7)` | Teks sekunder di atas navy |
 
 Warna status, **hanya** untuk validasi, feedback, dan badge status data:
 
@@ -83,10 +84,12 @@ Aturan pemakaian:
   --glass: rgba(255, 255, 255, 0.55);
   --glass-tile: rgba(255, 255, 255, 0.6);
   --glass-line: rgba(255, 255, 255, 0.65);
+  --paper-muted: rgba(242, 241, 239, 0.7);
 
   --danger: #B3261E;
   --success: #1E7A4C;
 
+  --radius-shell: 36px;
   --radius-panel: 28px;
   --radius-tile: 20px;
   --radius-pill: 999px;
@@ -109,6 +112,7 @@ theme: {
       success: 'var(--success)',
     },
     borderRadius: {
+      shell: 'var(--radius-shell)',
       panel: 'var(--radius-panel)',
       tile: 'var(--radius-tile)',
       pill: 'var(--radius-pill)',
@@ -167,6 +171,7 @@ Dua level saja: panel dan tile. Tidak ada level ketiga.
 ```
 
 - `.glass` untuk panel besar. `.glass-tile` hanya di dalam `.glass`.
+- Kartu fitur dan rail navigasi (bagian 7) adalah permukaan solid `--navy`, bukan level kaca baru.
 - Tile tidak diberi shadow. Hanya panel yang memakai `--shadow-glass`.
 
 ## 5. Tipografi
@@ -187,8 +192,8 @@ Font: **Plus Jakarta Sans** (400, 500, 600, 700). Fallback `system-ui, sans-seri
 ## 6. Layout dan spacing
 
 - Skala spacing: 4, 8, 12, 16, 24, 32, 48. Tidak ada nilai lain.
-- Halaman data: lebar maksimal 1200px, padding halaman 32px (desktop) dan 16px (mobile).
-- Header halaman ada di luar panel: judul di kiri, pill pengguna di kanan, jarak 24px ke panel.
+- Halaman data: shell lebar maksimal 1280px, padding halaman 24px (desktop) dan 12px (mobile).
+- Header halaman ada di dalam shell, di atas konten: judul di kiri, pill pengguna di kanan, jarak 24px ke konten.
 - Padding panel 32px, padding tile 20px, jarak antar tile 16px.
 - Grid tile: 3 kolom di desktop, 1 kolom di mobile.
 - Tidak ada elemen yang bergantung pada hover.
@@ -205,7 +210,11 @@ Font: **Plus Jakarta Sans** (400, 500, 600, 700). Fallback `system-ui, sans-seri
 
 **Tile pilihan**: `.glass-tile`. Terpilih: `aria-selected="true"` (ring aksen). Baris data di dalam tile: label di kiri (`--text-muted`), nilai di kanan (`--text`, 600), dipisah `--line`.
 
-**Pill pengguna**: pill `.glass-tile` berisi avatar bulat 32px (latar `--navy`, inisial `--paper`), nama, NIM dalam `--text-muted`, lalu tombol sekunder "Keluar".
+**Pill pengguna**: pill `.glass-tile` berisi avatar bulat 32px (latar `--navy`, inisial `--paper`), nama, dan NIM dalam `--text-muted`. Tombol keluar ada di rail, bukan di pill.
+
+**Rail navigasi**: kolom vertikal solid `--navy`, lebar 72px, radius `--radius-shell`, padding 12px. Menu di atas, keluar di bawah. Item berupa lingkaran 48px dengan icon 20px: aktif berlatar `--paper` dengan icon `--navy`, tidak aktif dengan icon `--paper-muted`. Setiap item wajib punya `aria-label` dan `title`. Di bawah 768px rail menjadi bar horizontal di bawah layar (fixed, radius pill, margin 12px).
+
+**Kartu fitur**: permukaan solid `--navy`, radius `--radius-panel`, padding 24px, teks `--paper`. Label 13px `--paper-muted`, nilai 24px / 700. Tombol di dalamnya: pill `--paper` dengan teks `--navy`.
 
 **Badge status**: pill kecil, teks saja, 13px. Hanya untuk status data nyata. Warna: `--accent` untuk aktif, `--success` untuk selesai, `--danger` untuk gagal.
 
@@ -221,7 +230,7 @@ Font: **Plus Jakarta Sans** (400, 500, 600, 700). Fallback `system-ui, sans-seri
 
 Default: **tanpa icon**.
 
-Boleh hanya jika tombol tidak punya ruang untuk teks (tutup, kembali, hapus di tabel): satu set (Lucide), stroke 1.75, 20px, warna mengikuti teks.
+Boleh hanya di dua tempat: (1) rail navigasi dashboard (bagian 14), dan (2) aksi kecil yang tidak punya ruang untuk teks (tutup, kembali, hapus di tabel). Satu set (Lucide), stroke 1.75, 20px, warna mengikuti teks. Setiap icon fungsional wajib punya `aria-label`.
 
 Dilarang: icon di label, placeholder, badge, tile, judul, samping tombol utama, dan icon dekoratif. Avatar inisial bukan icon.
 
@@ -280,33 +289,41 @@ Dilarang di login: badge, subjudul, paragraf deskripsi, daftar langkah, footer, 
 - Login lewat chip memakai alur autentikasi yang sama dengan form NIM. Tidak ada bypass.
 - Kalau butuh penanda akun demo, pakai kolom yang sudah ada. Jangan menambah migration tanpa konfirmasi.
 
-## 14. Halaman studi kasus
+## 14. Dashboard (shell)
+
+Referensi: dashboard dengan rail navigasi vertikal di kiri, header, satu kartu berwarna besar, lalu deretan tile rounded di bawahnya. Terapkan bentuknya, bukan isinya: tidak ada chart, daftar teman, peta, atau icon di tile.
 
 ```
-[ latar gradient ]
+[ latar gradient, padding 24px ]
 
-  Studi kasus                              ( (Z) Zaki Yusron Hasyimmi 250414010  [Keluar] )
-
-  ┌─ .glass, padding 32px ───────────────────────────────────────┐
-  │  ( Preset | Custom )                                          │
-  │                                                               │
-  │  [tile]            [tile]            [tile]                   │
-  │  judul             judul             judul                    │
-  │  deskripsi 3 baris deskripsi         deskripsi                │
-  │  ───────────       ───────────       ───────────              │
-  │  label   nilai     label   nilai     label   nilai            │
-  │                                                               │
-  │                                                  ( Mulai )    │
-  └───────────────────────────────────────────────────────────────┘
+┌─ .glass shell, radius 36px, padding 16px ─────────────────────────────┐
+│ ┌────┐   Studi kasus                    ( (Z) nama pengguna  NIM )    │
+│ │ ●  │                                                                │
+│ │ ○  │   ┌─ kartu fitur (navy) ───────────────────────────────┐      │
+│ │ ○  │   │ judul kasus terpilih                                │      │
+│ │    │   │ status          deposit                 ( Mulai )   │      │
+│ │    │   └─────────────────────────────────────────────────────┘      │
+│ │ ◁  │   ( Preset | Custom )                                           │
+│ └────┘   [tile]            [tile]            [tile]                    │
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
-- Tile terpilih mendapat ring aksen. Tombol "Mulai" nonaktif sampai ada tile terpilih.
-- Halaman berikutnya mengikuti pola yang sama: header di luar panel, konten di `.glass`, item di `.glass-tile`.
+- Shell: `.glass` dengan radius `--radius-shell`, padding 16px, lebar maksimal 1280px, dipusatkan.
+- Rail: di kiri shell, tinggi penuh shell. Menu hanya untuk route yang sudah ada, urutannya mengikuti alur aplikasi. Jangan membuat menu atau halaman baru. Item aktif mengikuti route saat ini. Tombol keluar di dasar rail.
+- Area konten di kanan rail: padding 16px 24px, jarak antar blok 24px.
+- Header: judul halaman di kiri, pill pengguna di kanan.
+- Kartu fitur: menampilkan kasus yang sedang terpilih: judul (20px / 600), lalu status dan deposit sebagai pasangan label dan nilai. Tombol "Mulai" di kanan bawah kartu. Belum ada kasus terpilih: judul "Pilih studi kasus" dan tombol nonaktif (opacity 0.5).
+- Tab Preset | Custom memakai toggle segmented, di bawah kartu fitur.
+- Tile kasus: `.glass-tile`, judul 18px / 600 satu baris (truncate), deskripsi `line-clamp-3`, lalu baris label dan nilai yang sudah ada. Terpilih: `aria-selected="true"` (ring aksen).
+- Panel kanan tidak dipakai, kecuali ada data nyata yang perlu ditampilkan (mis. riwayat pengerjaan). Kalau ada: kolom 320px berisi `.glass-tile`, baris dipisah `--line`.
+- Halaman lain memakai shell dan rail yang sama. Hanya area konten yang berganti.
 
 ## 15. Checklist sebelum selesai
 
 - [ ] Hanya warna dan token dari bagian 2 sampai 4
 - [ ] Login dan dashboard terlihat satu keluarga (latar, panel, pill)
+- [ ] Dashboard memakai shell, rail, dan kartu fitur sesuai bagian 14
+- [ ] Icon hanya di rail dan aksi kecil, semuanya punya aria-label
 - [ ] Gradient hanya di latar halaman
 - [ ] Glass maksimal dua level (panel dan tile)
 - [ ] Tidak ada ALL CAPS, label dekoratif, atau icon dekoratif

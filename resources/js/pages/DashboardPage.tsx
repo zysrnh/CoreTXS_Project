@@ -70,7 +70,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
   );
 
   return (
-    <div className="glass p-6 md:p-8 space-y-6">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="glass-tile p-[20px] flex flex-col justify-between gap-4">
           <div className="space-y-2">

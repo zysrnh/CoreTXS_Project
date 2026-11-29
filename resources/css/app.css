@@ -17,10 +17,12 @@
   --glass: rgba(255, 255, 255, 0.55);
   --glass-tile: rgba(255, 255, 255, 0.6);
   --glass-line: rgba(255, 255, 255, 0.65);
+  --paper-muted: rgba(242, 241, 239, 0.7);
 
   --danger: #B3261E;
   --success: #1E7A4C;
 
+  --radius-shell: 36px;
   --radius-panel: 28px;
   --radius-tile: 20px;
   --radius-pill: 999px;

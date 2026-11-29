@@ -15,6 +15,7 @@ export default {
         success: 'var(--success)',
       },
       borderRadius: {
+        shell: 'var(--radius-shell)',
         panel: 'var(--radius-panel)',
         tile: 'var(--radius-tile)',
         pill: 'var(--radius-pill)',

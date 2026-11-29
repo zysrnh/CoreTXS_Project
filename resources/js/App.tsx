@@ -4,7 +4,7 @@ import { CaseLobby } from './components/CaseLobby';
 import { Header } from './components/Header';
 import { LoginGate } from './components/LoginGate';
 import { PassphraseModal } from './components/PassphraseModal';
-import { Sidebar } from './components/Sidebar';
+import { RailRouteId, Sidebar } from './components/Sidebar';
 import { VendorSimModal } from './components/VendorSimModal';
 import { CoretaxProvider, useCoretax } from './context/CoretaxContext';
 import { DashboardPage } from './pages/DashboardPage';
@@ -16,23 +16,21 @@ import { PortalSayaPage } from './pages/PortalSayaPage';
 import { SptPage } from './pages/SptPage';
 import { NavPageId, SptReturn } from './types/coretax';
 
-const PAGE_META: Record<NavPageId, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Beranda', subtitle: '' },
-  'portal-profil': { title: 'Profil pajak', subtitle: '' },
-  'portal-ledger': { title: 'Buku besar', subtitle: '' },
-  'efaktur-keluaran': { title: 'Faktur keluaran', subtitle: '' },
-  'efaktur-masukan': { title: 'Pajak masukan', subtitle: '' },
-  'ebupot-pph21': { title: 'Bukti potong 21', subtitle: '' },
-  'ebupot-unifikasi': { title: 'PPh unifikasi', subtitle: '' },
-  spt: { title: 'Pelaporan SPT', subtitle: '' },
-  pembayaran: { title: 'Pembayaran', subtitle: '' },
+const PAGE_META: Record<NavPageId, { title: string }> = {
+  dashboard: { title: 'Beranda' },
+  'portal-profil': { title: 'Profil pajak' },
+  'portal-ledger': { title: 'Buku besar' },
+  'efaktur-keluaran': { title: 'Faktur keluaran' },
+  'efaktur-masukan': { title: 'Pajak masukan' },
+  'ebupot-pph21': { title: 'Bukti potong 21' },
+  'ebupot-unifikasi': { title: 'PPh unifikasi' },
+  spt: { title: 'Pelaporan SPT' },
+  pembayaran: { title: 'Pembayaran' },
 };
 
 const PortalShell: React.FC = () => {
-  const { student, sandbox } = useCoretax();
+  const { student, sandbox, exitToLobby, logoutStudent } = useCoretax();
   const [activePage, setActivePage] = useState<NavPageId>('dashboard');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
   const [bpeSpt, setBpeSpt] = useState<SptReturn | null>(null);
@@ -55,18 +53,35 @@ const PortalShell: React.FC = () => {
   }
 
   const isDosen = student.role === 'dosen' || student.kelas === 'DOSEN';
+  const showDosenView = isDosen && !dosenSimulatorMode && !sandbox;
 
-  if (isDosen && !dosenSimulatorMode && !sandbox) {
-    return <DosenDashboardPage onOpenSimulator={() => setDosenSimulatorMode(true)} />;
-  }
+  const activeRoute: RailRouteId = showDosenView
+    ? 'dosen'
+    : !sandbox
+    ? 'studi-kasus'
+    : activePage;
 
-  if (!sandbox) {
-    return (
-      <CaseLobby
-        onOpenDosenView={isDosen ? () => setDosenSimulatorMode(false) : undefined}
-      />
-    );
-  }
+  const pageTitle = showDosenView
+    ? 'Monitoring kelas'
+    : !sandbox
+    ? 'Studi kasus'
+    : PAGE_META[activePage].title;
+
+  const handleSelectRoute = (route: RailRouteId) => {
+    if (route === 'dosen') {
+      if (sandbox) exitToLobby();
+      setDosenSimulatorMode(false);
+      return;
+    }
+    if (route === 'studi-kasus') {
+      if (sandbox) exitToLobby();
+      setDosenSimulatorMode(true);
+      return;
+    }
+    if (sandbox) {
+      setActivePage(route);
+    }
+  };
 
   const requestPassphrase = (title: string, description: string, onVerified: () => void) => {
     setPassModal({
@@ -80,67 +95,69 @@ const PortalShell: React.FC = () => {
     });
   };
 
-  const meta = PAGE_META[activePage];
-
   return (
-    <div className="min-h-screen p-4 md:p-8">
-      <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-6 items-start">
+    <div className="min-h-screen p-3 pb-24 md:p-6">
+      <div className="glass !rounded-shell max-w-[1280px] mx-auto p-4 flex flex-col md:flex-row gap-4 items-stretch">
         <Sidebar
-          activePage={activePage}
-          onNavigate={(page) => {
-            setActivePage(page);
-            setDrawerOpen(false);
-          }}
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
-          drawerOpen={drawerOpen}
-          onToggleDrawer={() => setDrawerOpen((v) => !v)}
+          activeRoute={activeRoute}
+          hasSandbox={Boolean(sandbox)}
+          isDosen={isDosen}
+          onSelectRoute={handleSelectRoute}
+          onLogout={logoutStudent}
         />
 
-        <main className="w-full flex-1 min-w-0 space-y-6">
+        <main className="w-full flex-1 min-w-0 py-4 px-2 md:px-6 space-y-6">
           <Header
-            pageTitle={meta.title}
-            pageSubtitle={meta.subtitle}
+            pageTitle={pageTitle}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onOpenVendorModal={() => setVendorModalOpen(true)}
-            showSearch={activePage === 'dashboard'}
+            showSearch={Boolean(sandbox) && activePage === 'dashboard'}
+            showSandboxActions={Boolean(sandbox)}
           />
 
           <section>
-            {activePage === 'dashboard' && (
-              <DashboardPage onNavigate={setActivePage} searchQuery={searchQuery} />
+            {showDosenView ? (
+              <DosenDashboardPage />
+            ) : !sandbox ? (
+              <CaseLobby />
+            ) : (
+              <>
+                {activePage === 'dashboard' && (
+                  <DashboardPage onNavigate={setActivePage} searchQuery={searchQuery} />
+                )}
+                {activePage === 'portal-profil' && <PortalSayaPage subView="profil" />}
+                {activePage === 'portal-ledger' && <PortalSayaPage subView="ledger" />}
+                {activePage === 'efaktur-keluaran' && (
+                  <EfakturPage
+                    subView="keluaran"
+                    onRequestPassphrase={requestPassphrase}
+                    onOpenVendorModal={() => setVendorModalOpen(true)}
+                  />
+                )}
+                {activePage === 'efaktur-masukan' && (
+                  <EfakturPage
+                    subView="masukan"
+                    onRequestPassphrase={requestPassphrase}
+                    onOpenVendorModal={() => setVendorModalOpen(true)}
+                  />
+                )}
+                {activePage === 'ebupot-pph21' && (
+                  <EbupotPage subView="pph21" onRequestPassphrase={requestPassphrase} />
+                )}
+                {activePage === 'ebupot-unifikasi' && (
+                  <EbupotPage subView="unifikasi" onRequestPassphrase={requestPassphrase} />
+                )}
+                {activePage === 'spt' && (
+                  <SptPage
+                    onRequestPassphrase={requestPassphrase}
+                    onOpenBpe={setBpeSpt}
+                    onNavigate={setActivePage}
+                  />
+                )}
+                {activePage === 'pembayaran' && <PaymentPage />}
+              </>
             )}
-            {activePage === 'portal-profil' && <PortalSayaPage subView="profil" />}
-            {activePage === 'portal-ledger' && <PortalSayaPage subView="ledger" />}
-            {activePage === 'efaktur-keluaran' && (
-              <EfakturPage
-                subView="keluaran"
-                onRequestPassphrase={requestPassphrase}
-                onOpenVendorModal={() => setVendorModalOpen(true)}
-              />
-            )}
-            {activePage === 'efaktur-masukan' && (
-              <EfakturPage
-                subView="masukan"
-                onRequestPassphrase={requestPassphrase}
-                onOpenVendorModal={() => setVendorModalOpen(true)}
-              />
-            )}
-            {activePage === 'ebupot-pph21' && (
-              <EbupotPage subView="pph21" onRequestPassphrase={requestPassphrase} />
-            )}
-            {activePage === 'ebupot-unifikasi' && (
-              <EbupotPage subView="unifikasi" onRequestPassphrase={requestPassphrase} />
-            )}
-            {activePage === 'spt' && (
-              <SptPage
-                onRequestPassphrase={requestPassphrase}
-                onOpenBpe={setBpeSpt}
-                onNavigate={setActivePage}
-              />
-            )}
-            {activePage === 'pembayaran' && <PaymentPage />}
           </section>
         </main>
       </div>
