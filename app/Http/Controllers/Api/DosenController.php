@@ -12,6 +12,76 @@ use Illuminate\Support\Str;
 
 class DosenController extends Controller
 {
+    private const STEP_LABELS = [
+        'Isi saldo deposit',
+        'Terbitkan faktur atau bukti potong',
+        'Buat konsep SPT',
+        'Posting SPT',
+        'Pembayaran',
+        'Lapor SPT',
+    ];
+
+    /**
+     * Hitung progres pengerjaan dari state sandbox (tanpa kolom baru).
+     *
+     * @return array{percent:int, done:int, total:int, stage:string, steps:array<int,bool>}
+     */
+    private function computeProgress(?array $state): array
+    {
+        $total = count(self::STEP_LABELS);
+
+        if (!$state) {
+            return [
+                'percent' => 0,
+                'done' => 0,
+                'total' => $total,
+                'stage' => 'Belum memulai',
+                'steps' => array_fill(0, $total, false),
+            ];
+        }
+
+        $ledger = is_array($state['ledger'] ?? null) ? $state['ledger'] : [];
+        $invoices = is_array($state['invoices'] ?? null) ? $state['invoices'] : [];
+        $bupots = is_array($state['bupots'] ?? null) ? $state['bupots'] : [];
+        $spts = is_array($state['spts'] ?? null) ? $state['spts'] : [];
+        $billings = is_array($state['billings'] ?? null) ? $state['billings'] : [];
+
+        $hasDeposit = ((int) ($state['depositBalance'] ?? 0)) > 0
+            || collect($ledger)->contains(fn ($l) => ($l['kategori'] ?? '') === 'DEPOSIT' && ($l['kredit'] ?? 0) > 0);
+
+        $hasDocs = collect($invoices)->contains(fn ($i) => ($i['direction'] ?? '') === 'KELUARAN' && ($i['status'] ?? '') === 'APPROVED')
+            || collect($bupots)->contains(fn ($b) => ($b['status'] ?? '') === 'TERBIT');
+
+        $hasConcept = count($spts) > 0;
+        $hasPosted = collect($spts)->contains(fn ($s) => !empty($s['posted']) || ($s['status'] ?? 'KONSEP') !== 'KONSEP');
+        $reported = collect($spts)->contains(fn ($s) => ($s['status'] ?? '') === 'DILAPORKAN');
+        $paid = $reported || collect($billings)->contains(fn ($b) => ($b['status'] ?? '') === 'LUNAS');
+        $hasBpe = collect($spts)->contains(fn ($s) => ($s['status'] ?? '') === 'DILAPORKAN' && !empty($s['bpeNomor']));
+
+        $steps = [$hasDeposit, $hasDocs, $hasConcept, $hasPosted, $paid, $hasBpe];
+        $done = count(array_filter($steps));
+
+        $stage = 'Selesai';
+        foreach ($steps as $idx => $ok) {
+            if (!$ok) {
+                $stage = self::STEP_LABELS[$idx];
+                break;
+            }
+        }
+        if ($stage === 'Pembayaran'
+            && collect($spts)->contains(fn ($s) => ($s['status'] ?? '') === 'MENUNGGU_PEMBAYARAN')) {
+            $stage = 'Menunggu pembayaran';
+        }
+
+        return [
+            'percent' => (int) round($done / $total * 100),
+            'done' => $done,
+            'total' => $total,
+            'stage' => $stage,
+            'steps' => $steps,
+        ];
+    }
+
     public function overview(): JsonResponse
     {
         $students = Student::with(['sandboxSession', 'sptSubmissions'])
@@ -20,15 +90,27 @@ class DosenController extends Controller
             ->get()
             ->map(function (Student $s) {
                 $reportedCount = $s->sptSubmissions->where('status', 'DILAPORKAN')->count();
+                $session = $s->sandboxSession;
+                $progress = $this->computeProgress($session?->state_json);
+                $durationMinutes = $session
+                    ? (int) $session->created_at->diffInMinutes($session->updated_at)
+                    : null;
+
                 return [
                     'nim' => $s->nim,
                     'nama' => $s->nama,
                     'kelas' => $s->kelas,
-                    'caseTitle' => $s->sandboxSession?->case_title,
-                    'depositBalance' => $s->sandboxSession?->deposit_balance ?? 0,
-                    'missionCompleted' => $s->sandboxSession?->mission_completed ?? 0,
+                    'caseTitle' => $session?->case_title,
+                    'depositBalance' => $session?->deposit_balance ?? 0,
+                    'missionCompleted' => $session?->mission_completed ?? 0,
                     'reportedSptCount' => $reportedCount,
-                    'updatedAt' => $s->sandboxSession?->updated_at?->format('Y-m-d H:i'),
+                    'progressPercent' => $progress['percent'],
+                    'stepsDone' => $progress['done'],
+                    'stepsTotal' => $progress['total'],
+                    'stage' => $progress['stage'],
+                    'durationMinutes' => $durationMinutes,
+                    'updatedAt' => $session?->updated_at?->format('Y-m-d H:i'),
+                    'lastActiveIso' => $session?->updated_at?->toIso8601String(),
                 ];
             });
 
@@ -70,6 +152,9 @@ class DosenController extends Controller
                 'activeSessions' => $students->whereNotNull('caseTitle')->count(),
                 'reportedSpt' => $submissions->where('status', 'DILAPORKAN')->count(),
                 'totalCases' => $cases->where('isActive', true)->count(),
+                'averageProgress' => $students->count() > 0
+                    ? (int) round($students->avg('progressPercent'))
+                    : 0,
             ],
             'students' => $students,
             'submissions' => $submissions,

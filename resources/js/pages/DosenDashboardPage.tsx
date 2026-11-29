@@ -10,6 +10,7 @@ interface OverviewData {
     activeSessions: number;
     reportedSpt: number;
     totalCases: number;
+    averageProgress: number;
   };
   students: {
     nim: string;
@@ -19,7 +20,13 @@ interface OverviewData {
     depositBalance: number;
     missionCompleted: number;
     reportedSptCount: number;
+    progressPercent: number;
+    stepsDone: number;
+    stepsTotal: number;
+    stage: string;
+    durationMinutes: number | null;
     updatedAt: string | null;
+    lastActiveIso: string | null;
   }[];
   submissions: {
     id: number;
@@ -53,6 +60,25 @@ interface OverviewData {
 }
 
 const PTKP_LIST: PtkpStatus[] = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3'];
+
+const formatDuration = (minutes: number | null): string => {
+  if (minutes === null) return '-';
+  if (minutes < 1) return '< 1 menit';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} menit`;
+  return m === 0 ? `${h} jam` : `${h} jam ${m} menit`;
+};
+
+const formatLastActive = (iso: string | null): string => {
+  if (!iso) return '-';
+  const diffMin = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (diffMin < 1) return 'Baru saja';
+  if (diffMin < 60) return `${diffMin} menit lalu`;
+  const h = Math.floor(diffMin / 60);
+  if (h < 24) return `${h} jam lalu`;
+  return `${Math.floor(h / 24)} hari lalu`;
+};
 
 const formatJenis = (jenis: string): string => {
   if (jenis === 'PPN_MASA') return 'SPT Masa PPN';
@@ -176,6 +202,10 @@ export const DosenDashboardPage: React.FC = () => {
         <div className="card-surface p-5 space-y-1">
           <div className="text-xs font-semibold text-[#6A7FC0]">SPT dilaporkan</div>
           <div className="text-2xl font-bold text-[#1E7A4C]">{data?.summary.reportedSpt ?? 0}</div>
+        </div>
+        <div className="card-surface p-5 space-y-1">
+          <div className="text-xs font-semibold text-[#6A7FC0]">Rata-rata progres</div>
+          <div className="text-2xl font-bold text-[#011E60]">{data?.summary.averageProgress ?? 0}%</div>
         </div>
         <div className="rounded-2xl bg-[#011E60] text-[#F2F1EF] p-5 space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs text-[#F2F1EF]/70">
@@ -442,30 +472,70 @@ export const DosenDashboardPage: React.FC = () => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/55">
-                  <th className="py-3 pr-4">NIM</th>
-                  <th className="py-3 px-3">Nama</th>
+                  <th className="py-3 pr-4">Mahasiswa</th>
                   <th className="py-3 px-3">Studi kasus</th>
-                  <th className="py-3 px-3 text-right">Deposit</th>
-                  <th className="py-3 px-3 text-right">SPT</th>
-                  <th className="py-3 pl-3 text-right">Pembaruan</th>
+                  <th className="py-3 px-3 min-w-[180px]">Progres</th>
+                  <th className="py-3 px-3">Tahap saat ini</th>
+                  <th className="py-3 px-3 text-right">Waktu pengerjaan</th>
+                  <th className="py-3 pl-3 text-right">Terakhir aktif</th>
                 </tr>
               </thead>
               <tbody className="text-sm divide-y divide-[#011E60]/8">
                 {data.students.map((row) => (
                   <tr key={row.nim} className="hover:bg-[#F2F1EF]/50">
-                    <td className="py-3 pr-4 text-[#011E60]/75 whitespace-nowrap">{row.nim}</td>
-                    <td className="py-3 px-3 font-semibold text-[#011E60]">{row.nama}</td>
+                    <td className="py-3 pr-4">
+                      <div className="font-semibold text-[#011E60]">{row.nama}</div>
+                      <div className="text-xs text-[#011E60]/50">{row.nim}</div>
+                    </td>
                     <td className="py-3 px-3 text-[#011E60]/60">
                       {row.caseTitle ?? 'Belum memulai'}
                     </td>
-                    <td className="py-3 px-3 text-right text-[#011E60]">
-                      {formatRupiah(row.depositBalance)}
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="flex-1 h-2 rounded-full bg-[#011E60]/10 overflow-hidden"
+                          role="progressbar"
+                          aria-valuenow={row.progressPercent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`Progres ${row.nama}`}
+                        >
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ease-out ${
+                              row.progressPercent === 100 ? 'bg-[#1E7A4C]' : 'bg-[#011E60]'
+                            }`}
+                            style={{ width: `${row.progressPercent}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-bold text-[#011E60] w-10 text-right">
+                          {row.progressPercent}%
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#011E60]/50 mt-1">
+                        {row.stepsDone} dari {row.stepsTotal} langkah
+                      </div>
                     </td>
-                    <td className="py-3 px-3 text-right font-semibold text-[#011E60]">
-                      {row.reportedSptCount}
+                    <td className="py-3 px-3">
+                      <span
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          row.stage === 'Selesai'
+                            ? 'bg-emerald-50 text-[#1E7A4C]'
+                            : row.stage === 'Belum memulai'
+                            ? 'bg-[#F2F1EF] text-[#011E60]/55'
+                            : 'bg-[#6A7FC0]/15 text-[#011E60]'
+                        }`}
+                      >
+                        {row.stage}
+                      </span>
                     </td>
-                    <td className="py-3 pl-3 text-right text-[#011E60]/45 whitespace-nowrap">
-                      {row.updatedAt ?? '-'}
+                    <td className="py-3 px-3 text-right text-[#011E60] whitespace-nowrap">
+                      {formatDuration(row.durationMinutes)}
+                    </td>
+                    <td
+                      className="py-3 pl-3 text-right text-[#011E60]/55 whitespace-nowrap"
+                      title={row.updatedAt ?? undefined}
+                    >
+                      {formatLastActive(row.lastActiveIso)}
                     </td>
                   </tr>
                 ))}
