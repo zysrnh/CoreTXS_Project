@@ -107,12 +107,6 @@ const PortalShell: React.FC = () => {
     setActivePage(route);
   };
 
-  const handleSelectCase = (preset: CaseStudyPreset) => {
-    if (isDosen) return;
-    setFocusedCaseId(preset.id);
-    setViewingCaseLobby(true);
-  };
-
   const handleStartPresetFromLobby = (preset: CaseStudyPreset) => {
     setViewingCaseLobby(false);
     setActivePage('dashboard');
@@ -135,12 +129,9 @@ const PortalShell: React.FC = () => {
     <div className="min-h-screen bg-[#F2F1EF] flex flex-col lg:flex-row">
       <Sidebar
         activeRoute={activeRoute}
-        hasSandbox={Boolean(sandbox)}
-        activeCaseId={sandbox?.caseId}
-        cases={cases}
+        inSimulation={!showDosenView && !showCaseLobby && Boolean(sandbox)}
         isDosen={isDosen}
         onSelectRoute={handleSelectRoute}
-        onSelectCase={handleSelectCase}
         onLogout={logoutStudent}
       />
 

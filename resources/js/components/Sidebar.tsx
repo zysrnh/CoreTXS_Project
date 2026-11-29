@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
-  ChevronDown,
   CreditCard,
   FileCheck2,
   FileText,
@@ -18,7 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { CaseStudyPreset, NavPageId } from '../types/coretax';
+import { NavPageId } from '../types/coretax';
 
 export type RailRouteId =
   | 'dosen'
@@ -29,12 +28,9 @@ export type RailRouteId =
 
 interface SidebarProps {
   activeRoute: RailRouteId;
-  hasSandbox: boolean;
-  activeCaseId?: string | null;
-  cases: CaseStudyPreset[];
+  inSimulation: boolean;
   isDosen: boolean;
   onSelectRoute: (route: RailRouteId) => void;
-  onSelectCase: (preset: CaseStudyPreset) => void;
   onLogout: () => void;
 }
 
@@ -43,6 +39,7 @@ interface MenuItem {
   label: string;
   icon: LucideIcon;
   dosenOnly?: boolean;
+  requiresSimulation?: boolean;
 }
 
 const UNIFIED_MENU: MenuItem[] = [
@@ -50,41 +47,35 @@ const UNIFIED_MENU: MenuItem[] = [
   { id: 'dosen-mahasiswa', label: 'Daftar mahasiswa', icon: GraduationCap, dosenOnly: true },
   { id: 'dosen-kasus', label: 'Kelola studi kasus', icon: FolderKanban, dosenOnly: true },
   { id: 'studi-kasus', label: 'Studi kasus', icon: FolderKanban },
-  { id: 'dashboard', label: 'Beranda', icon: Home },
-  { id: 'portal-profil', label: 'Profil pajak', icon: User },
-  { id: 'portal-ledger', label: 'Buku besar', icon: BookOpen },
-  { id: 'efaktur-keluaran', label: 'Faktur keluaran', icon: FileText },
-  { id: 'efaktur-masukan', label: 'Pajak masukan', icon: Inbox },
-  { id: 'ebupot-pph21', label: 'Bukti potong 21', icon: Receipt },
-  { id: 'ebupot-unifikasi', label: 'PPh unifikasi', icon: Layers },
-  { id: 'spt', label: 'Pelaporan SPT', icon: FileCheck2 },
-  { id: 'pembayaran', label: 'Pembayaran', icon: CreditCard },
+  { id: 'dashboard', label: 'Beranda', icon: Home, requiresSimulation: true },
+  { id: 'portal-profil', label: 'Profil pajak', icon: User, requiresSimulation: true },
+  { id: 'portal-ledger', label: 'Buku besar', icon: BookOpen, requiresSimulation: true },
+  { id: 'efaktur-keluaran', label: 'Faktur keluaran', icon: FileText, requiresSimulation: true },
+  { id: 'efaktur-masukan', label: 'Pajak masukan', icon: Inbox, requiresSimulation: true },
+  { id: 'ebupot-pph21', label: 'Bukti potong 21', icon: Receipt, requiresSimulation: true },
+  { id: 'ebupot-unifikasi', label: 'PPh unifikasi', icon: Layers, requiresSimulation: true },
+  { id: 'spt', label: 'Pelaporan SPT', icon: FileCheck2, requiresSimulation: true },
+  { id: 'pembayaran', label: 'Pembayaran', icon: CreditCard, requiresSimulation: true },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeRoute,
-  hasSandbox,
-  activeCaseId,
-  cases,
+  inSimulation,
   isDosen,
   onSelectRoute,
-  onSelectCase,
   onLogout,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [casesExpanded, setCasesExpanded] = useState(true);
 
-  const visibleMenu = UNIFIED_MENU.filter((item) =>
-    isDosen ? Boolean(item.dosenOnly) : !item.dosenOnly
-  );
+  const visibleMenu = UNIFIED_MENU.filter((item) => {
+    if (isDosen) return Boolean(item.dosenOnly);
+    if (item.dosenOnly) return false;
+    if (item.requiresSimulation && !inSimulation) return false;
+    return true;
+  });
 
   const handleRoute = (route: RailRouteId) => {
     onSelectRoute(route);
-    setMobileOpen(false);
-  };
-
-  const handleCaseClick = (preset: CaseStudyPreset) => {
-    onSelectCase(preset);
     setMobileOpen(false);
   };
 
@@ -120,77 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             {visibleMenu.map((item) => {
               const Icon = item.icon;
-              const isCaseRoot = item.id === 'studi-kasus';
               const active = activeRoute === item.id;
-
-              if (isCaseRoot) {
-                return (
-                  <div key={item.id} className="space-y-1">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleRoute('studi-kasus')}
-                        className={`group flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
-                          active
-                            ? 'bg-[#011E60] text-[#F2F1EF] shadow-sm'
-                            : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60] hover:translate-x-0.5'
-                        }`}
-                      >
-                        <Icon
-                          size={17}
-                          strokeWidth={1.75}
-                          className="shrink-0 transition-transform duration-150 group-hover:scale-110"
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCasesExpanded((v) => !v)}
-                        aria-label="Tampilkan daftar studi kasus"
-                        className="w-8 h-9 inline-flex items-center justify-center rounded-lg text-[#011E60]/55 hover:bg-[#F2F1EF] hover:text-[#011E60] active:scale-95 transition-all duration-150 cursor-pointer"
-                      >
-                        <ChevronDown
-                          size={15}
-                          strokeWidth={1.75}
-                          className={`transition-transform duration-200 ease-out ${
-                            casesExpanded ? 'rotate-0' : '-rotate-90'
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    {cases.length > 0 && (
-                      <div
-                        className={`grid transition-all duration-200 ease-out ${
-                          casesExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <div className="ml-4 pl-3 border-l border-[#011E60]/12 space-y-1 py-0.5">
-                            {cases.map((preset) => {
-                              const isActiveCase = hasSandbox && activeCaseId === preset.id;
-                              return (
-                                <button
-                                  key={preset.id}
-                                  type="button"
-                                  onClick={() => handleCaseClick(preset)}
-                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer truncate block ${
-                                    isActiveCase
-                                      ? 'bg-[#6A7FC0]/20 text-[#011E60] font-semibold'
-                                      : 'text-[#011E60]/65 hover:bg-[#F2F1EF] hover:text-[#011E60] hover:translate-x-0.5'
-                                  }`}
-                                >
-                                  {preset.judul}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
 
               return (
                 <button
