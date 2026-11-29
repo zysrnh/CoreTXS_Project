@@ -1,12 +1,12 @@
 import React from 'react';
-import { BookOpenCheck, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useCoretax } from '../context/CoretaxContext';
 import { NavPageId } from '../types/coretax';
 
 interface SimulationStepperProps {
   activePage: NavPageId;
   onNavigate: (page: NavPageId) => void;
-  onOpenCaseDetail: () => void;
+  onOpenCaseDetail?: () => void;
 }
 
 const MODULE_TABS: { id: NavPageId; label: string }[] = [
@@ -24,10 +24,11 @@ const MODULE_TABS: { id: NavPageId; label: string }[] = [
 export const SimulationStepper: React.FC<SimulationStepperProps> = ({
   activePage,
   onNavigate,
-  onOpenCaseDetail,
 }) => {
-  const { sandbox } = useCoretax();
+  const { sandbox, cases } = useCoretax();
   if (!sandbox) return null;
+
+  const activePreset = cases.find((c) => c.id === sandbox.caseId);
 
   const hasDeposit =
     sandbox.depositBalance > 0 ||
@@ -117,15 +118,18 @@ export const SimulationStepper: React.FC<SimulationStepperProps> = ({
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenCaseDetail}
-          className="btn-secondary text-xs h-9 px-3 gap-1.5"
-        >
-          <BookOpenCheck size={14} />
-          Detail soal
-        </button>
+        <div className="text-xs text-[#011E60]/60">
+          Passphrase:{' '}
+          <code className="font-semibold text-[#011E60]">{sandbox.profile.passphrase}</code>
+        </div>
       </div>
+
+      {activePreset?.deskripsi && (
+        <div className="px-3.5 py-2.5 rounded-xl bg-[#F2F1EF]/75 text-xs text-[#011E60]/80 leading-relaxed">
+          <span className="font-semibold text-[#011E60]">Soal: </span>
+          {activePreset.deskripsi}
+        </div>
+      )}
 
       {/* Progress Bar */}
       <div className="h-1.5 w-full rounded-full bg-[#011E60]/10 overflow-hidden">
