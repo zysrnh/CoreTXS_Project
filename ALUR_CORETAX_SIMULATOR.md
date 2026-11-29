@@ -30,14 +30,14 @@ Dokumen ini memaparkan arsitektur terbaru, sistem autentikasi, alur bisnis *end-
 
 Aplikasi dibangun menggunakan arsitektur **Fullstack Laravel 11 + React SPA + MySQL** sehingga seluruh progres mahasiswa, studi kasus dari dosen, dan arsip BPE tersimpan permanen di database.
 
-### A. Autentikasi & Hak Akses
-1. **Role Mahasiswa (`mahasiswa`)**:
+### A. Autentikasi & Pemisahan Tampilan (2 Role)
+1. **Role Mahasiswa (`mahasiswa`) — Ruang Simulasi Coretax**:
    - Login via **Google OAuth (`@fellow.lpkia.ac.id`)** dengan pembatasan domain (`hd=fellow.lpkia.ac.id`) dan validasi *whitelist* terhadap tabel `students` di database.
    - Mendukung login alternatif menggunakan **Email Fellow + Password**.
-   - Setelah masuk, mahasiswa memilih studi kasus aktif dari **Lobby / Sidebar Studi Kasus** dan mengerjakan simulasi pada ruang Coretax.
-2. **Role Dosen (`dosen`)**:
-   - Login menggunakan akun dosen terdaftar dan langsung diarahkan ke menu **Monitoring & Kasus**.
-   - Memiliki akses penuh mengelola bank soal studi kasus serta memantau progres dan arsip pelaporan seluruh mahasiswa secara *real-time*.
+   - Setelah masuk, mahasiswa memilih studi kasus aktif dari **Lobby / Sidebar Studi Kasus** dan mengerjakan simulasi lengkap pada ruang Coretax (**Beranda** s.d. **Pembayaran**).
+2. **Role Dosen (`dosen`) — Khusus Monitoring & Kelola Kasus**:
+   - Login menggunakan akun dosen terdaftar dan langsung diarahkan ke tampilan ringkas **Monitoring & Kasus** (tanpa menu simulasi pajak mahasiswa agar fokus pada pengecekan).
+   - Fungsinya khusus untuk **pengecekan progres mahasiswa**, melihat **arsip SPT/BPE hasil pengerjaan**, serta **mengelola bank soal studi kasus** (tambah, edit, arsip).
 
 ### B. Pemetaan Penyesuaian Akademik (Coretax Asli vs Simulator)
 

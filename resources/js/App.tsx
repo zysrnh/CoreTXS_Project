@@ -34,7 +34,6 @@ const PortalShell: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
   const [bpeSpt, setBpeSpt] = useState<SptReturn | null>(null);
-  const [dosenSimulatorMode, setDosenSimulatorMode] = useState(false);
 
   const [passModal, setPassModal] = useState<{
     open: boolean;
@@ -53,7 +52,7 @@ const PortalShell: React.FC = () => {
   }
 
   const isDosen = student.role === 'dosen' || student.kelas === 'DOSEN';
-  const showDosenView = isDosen && !dosenSimulatorMode && !sandbox;
+  const showDosenView = isDosen;
 
   const activeRoute: RailRouteId = showDosenView
     ? 'dosen'
@@ -62,31 +61,27 @@ const PortalShell: React.FC = () => {
     : activePage;
 
   const pageTitle = showDosenView
-    ? 'Dashboard Dosen'
+    ? 'Monitoring & Kasus'
     : !sandbox
     ? 'Overview & Studi Kasus'
     : PAGE_META[activePage].title;
 
   const handleSelectRoute = (route: RailRouteId) => {
-    if (route === 'dosen') {
-      if (sandbox) exitToLobby();
-      setDosenSimulatorMode(false);
+    if (isDosen || route === 'dosen') {
       return;
     }
     if (route === 'studi-kasus') {
       if (sandbox) exitToLobby();
-      setDosenSimulatorMode(true);
       return;
     }
     if (!sandbox && cases[0]) {
-      setDosenSimulatorMode(true);
       startPresetCase(cases[0]);
     }
     setActivePage(route);
   };
 
   const handleSelectCase = (preset: CaseStudyPreset) => {
-    setDosenSimulatorMode(true);
+    if (isDosen) return;
     setActivePage('dashboard');
     startPresetCase(preset);
   };
@@ -122,8 +117,8 @@ const PortalShell: React.FC = () => {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenVendorModal={() => setVendorModalOpen(true)}
-          showSearch={Boolean(sandbox) && activePage === 'dashboard'}
-          showSandboxActions={Boolean(sandbox)}
+          showSearch={!showDosenView && Boolean(sandbox) && activePage === 'dashboard'}
+          showSandboxActions={!showDosenView && Boolean(sandbox)}
         />
 
         <section key={`${activeRoute}-${sandbox?.caseId ?? 'none'}`} className="p-4 sm:p-6 space-y-5 animate-page-enter">

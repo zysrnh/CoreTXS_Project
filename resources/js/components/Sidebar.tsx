@@ -66,7 +66,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [casesExpanded, setCasesExpanded] = useState(true);
 
-  const visibleMenu = UNIFIED_MENU.filter((item) => !item.dosenOnly || isDosen);
+  const visibleMenu = UNIFIED_MENU.filter((item) =>
+    isDosen ? Boolean(item.dosenOnly) : !item.dosenOnly
+  );
 
   const handleRoute = (route: RailRouteId) => {
     onSelectRoute(route);
