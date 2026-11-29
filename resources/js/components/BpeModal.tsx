@@ -60,7 +60,8 @@ export const BpeModal: React.FC<BpeModalProps> = ({ spt, onClose }) => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
               <dt className="text-[#011E60]/60">Jenis SPT</dt>
               <dd className="sm:col-span-2 text-[#011E60]">
-                {spt.jenis.replace(/_/g, ' ')} ({spt.masaPajak})
+                {spt.jenis.replace(/_/g, ' ')} ({spt.masaPajak}) •{' '}
+                {spt.modelSpt === 'PEMBETULAN' ? 'Pembetulan' : 'Normal'}
               </dd>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">

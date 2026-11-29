@@ -10,6 +10,7 @@ import {
   PtkpStatus,
   SandboxState,
   SptKind,
+  SptModel,
   SptReturn,
   StudentRecord,
   TaxInvoice,
@@ -90,7 +91,14 @@ interface CoretaxContextValue {
     masaPajak: string;
     customRatePersen?: number;
   }) => void;
-  createSptDraft: (jenis: SptKind, masaPajak: string, annualNetoOverride?: number) => SptReturn;
+  createSptDraft: (
+    jenis: SptKind,
+    masaPajak: string,
+    annualNetoOverride?: number,
+    modelSpt?: SptModel
+  ) => SptReturn;
+  updateSptConcept: (sptId: string, patch: Partial<SptReturn>) => void;
+  postSptPrepopulated: (sptId: string) => void;
   submitSptReturn: (
     sptId: string,
     payMethod: 'BILLING' | 'DEPOSIT'
@@ -732,72 +740,68 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
+  const computeSptFigures = (
+    current: SandboxState,
+    spt: SptReturn
+  ): Partial<SptReturn> => {
+    if (spt.jenis === 'PPN_MASA') {
+      const pk = current.invoices
+        .filter(
+          (i) => i.direction === 'KELUARAN' && i.status === 'APPROVED' && i.masaPajak === spt.masaPajak
+        )
+        .reduce((sum, i) => sum + i.ppnNominal, 0);
+      const pm = current.invoices
+        .filter((i) => i.direction === 'MASUKAN' && i.dikreditkan && i.masaPajak === spt.masaPajak)
+        .reduce((sum, i) => sum + i.ppnNominal, 0);
+      return { pajakKeluaran: pk, pajakMasukan: pm, pajakTerutang: pk, kurangBayar: pk - pm };
+    }
+    if (spt.jenis === 'PPH21_MASA') {
+      const totalPph21 = current.bupots
+        .filter(
+          (b) =>
+            (b.category === 'PPH21_TER' || b.category === 'PPH21_TAHUNAN') &&
+            b.status === 'TERBIT' &&
+            b.masaPajak === spt.masaPajak
+        )
+        .reduce((sum, b) => sum + b.pphTerutang, 0);
+      return { pajakTerutang: totalPph21, kurangBayar: totalPph21 };
+    }
+    const neto = spt.penghasilanNeto ?? 0;
+    const annual = calculatePph21AnnualUuHpp(neto, current.profile.ptkpStatus);
+    const kredit = current.bupots
+      .filter((b) => b.status === 'TERBIT')
+      .reduce((sum, b) => sum + b.pphTerutang, 0);
+    return {
+      penghasilanNeto: annual.penghasilanNeto,
+      ptkpNominal: annual.ptkpNominal,
+      pkpNominal: annual.pkpNominal,
+      kreditPajak: kredit,
+      pajakTerutang: annual.pphSetahun,
+      kurangBayar: annual.pphSetahun - kredit,
+    };
+  };
+
   const createSptDraft = (
     jenis: SptKind,
     masaPajak: string,
-    annualNetoOverride?: number
+    annualNetoOverride?: number,
+    modelSpt: SptModel = 'NORMAL'
   ): SptReturn => {
-    const current = sandbox;
-    const id = generateId('SPT');
-    let draft: SptReturn = {
-      id,
+    const draft: SptReturn = {
+      id: generateId('SPT'),
       jenis,
-      masaPajak,
+      masaPajak: jenis === 'PPH_TAHUNAN_OP' ? 'Tahunan-2026' : masaPajak,
       tahunPajak: 2026,
       status: 'KONSEP',
       pajakTerutang: 0,
       kurangBayar: 0,
+      modelSpt,
+      posted: false,
+      penghasilanNeto: jenis === 'PPH_TAHUNAN_OP' ? annualNetoOverride ?? 0 : undefined,
+      hartaList: [],
+      utangList: [],
+      keluargaList: [],
     };
-
-    if (current) {
-      if (jenis === 'PPN_MASA') {
-        const pk = current.invoices
-          .filter(
-            (i) => i.direction === 'KELUARAN' && i.status === 'APPROVED' && i.masaPajak === masaPajak
-          )
-          .reduce((sum, i) => sum + i.ppnNominal, 0);
-        const pm = current.invoices
-          .filter((i) => i.direction === 'MASUKAN' && i.dikreditkan && i.masaPajak === masaPajak)
-          .reduce((sum, i) => sum + i.ppnNominal, 0);
-        draft = {
-          ...draft,
-          pajakKeluaran: pk,
-          pajakMasukan: pm,
-          pajakTerutang: pk,
-          kurangBayar: pk - pm,
-        };
-      } else if (jenis === 'PPH21_MASA') {
-        const totalPph21 = current.bupots
-          .filter(
-            (b) =>
-              (b.category === 'PPH21_TER' || b.category === 'PPH21_TAHUNAN') &&
-              b.status === 'TERBIT' &&
-              b.masaPajak === masaPajak
-          )
-          .reduce((sum, b) => sum + b.pphTerutang, 0);
-        draft = {
-          ...draft,
-          pajakTerutang: totalPph21,
-          kurangBayar: totalPph21,
-        };
-      } else {
-        const neto = annualNetoOverride ?? 750_000_000;
-        const annual = calculatePph21AnnualUuHpp(neto, current.profile.ptkpStatus);
-        const kredit = current.bupots
-          .filter((b) => b.status === 'TERBIT')
-          .reduce((sum, b) => sum + b.pphTerutang, 0);
-        draft = {
-          ...draft,
-          masaPajak: 'Tahunan-2026',
-          penghasilanNeto: annual.penghasilanNeto,
-          ptkpNominal: annual.ptkpNominal,
-          pkpNominal: annual.pkpNominal,
-          kreditPajak: kredit,
-          pajakTerutang: annual.pphSetahun,
-          kurangBayar: annual.pphSetahun - kredit,
-        };
-      }
-    }
 
     setSandbox((prev) => {
       if (!prev) return prev;
@@ -807,19 +811,44 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
         activities: pushActivity(
           prev,
           'Konsep SPT dibuat',
-          `Masa ${draft.masaPajak} (${
-            draft.kurangBayar > 0
-              ? `kurang bayar ${formatRupiah(draft.kurangBayar)}`
-              : draft.kurangBayar < 0
-              ? `lebih bayar ${formatRupiah(Math.abs(draft.kurangBayar))}`
-              : 'nihil'
-          }).`,
+          `${modelSpt === 'NORMAL' ? 'Normal' : 'Pembetulan'}, masa ${draft.masaPajak}. Buka konsep lalu Posting.`,
           'info'
         ),
       };
     });
 
     return draft;
+  };
+
+  const updateSptConcept = (sptId: string, patch: Partial<SptReturn>) => {
+    setSandbox((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        spts: prev.spts.map((s) =>
+          s.id === sptId && s.status === 'KONSEP' ? { ...s, ...patch, posted: false } : s
+        ),
+      };
+    });
+  };
+
+  const postSptPrepopulated = (sptId: string) => {
+    setSandbox((prev) => {
+      if (!prev) return prev;
+      const target = prev.spts.find((s) => s.id === sptId);
+      if (!target || target.status !== 'KONSEP') return prev;
+      const figures = computeSptFigures(prev, target);
+      return {
+        ...prev,
+        spts: prev.spts.map((s) => (s.id === sptId ? { ...s, ...figures, posted: true } : s)),
+        activities: pushActivity(
+          prev,
+          'SPT diposting',
+          'Data e-Faktur dan e-Bupot ditarik ke konsep SPT.',
+          'success'
+        ),
+      };
+    });
   };
 
   const submitSptReturn = (
@@ -1114,6 +1143,8 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
         toggleInputInvoiceCreditable,
         createBupot,
         createSptDraft,
+        updateSptConcept,
+        postSptPrepopulated,
         submitSptReturn,
         createManualBilling,
         simulatePayBilling,

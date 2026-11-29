@@ -93,10 +93,37 @@ export interface WithholdingSlip {
 
 export type SptKind = 'PPN_MASA' | 'PPH21_MASA' | 'PPH_TAHUNAN_OP';
 export type SptStatus = 'KONSEP' | 'MENUNGGU_PEMBAYARAN' | 'DILAPORKAN';
+export type SptModel = 'NORMAL' | 'PEMBETULAN';
+
+export interface HartaItem {
+  id: string;
+  nama: string;
+  tahun: string;
+  nilai: number;
+}
+
+export interface UtangItem {
+  id: string;
+  pemberi: string;
+  tahun: string;
+  nilai: number;
+}
+
+export interface KeluargaItem {
+  id: string;
+  nama: string;
+  nik: string;
+  hubungan: string;
+}
 
 export interface SptReturn {
   id: string;
   jenis: SptKind;
+  modelSpt?: SptModel;
+  posted?: boolean;
+  hartaList?: HartaItem[];
+  utangList?: UtangItem[];
+  keluargaList?: KeluargaItem[];
   masaPajak: string;
   tahunPajak: number;
   status: SptStatus;
