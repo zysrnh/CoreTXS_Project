@@ -2,10 +2,31 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { CustomSelect } from '../components/CustomSelect';
 import { useCoretax } from '../context/CoretaxContext';
-import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
-import { formatRupiah, formatThousands, parseDigits } from '../utils/taxCalculator';
+import { PtkpStatus, SptKind, TaxpayerRoleMode } from '../types/coretax';
+import {
+  calculatePph21AnnualUuHpp,
+  calculatePph21Ter,
+  calculatePpn,
+  formatRupiah,
+  formatThousands,
+  parseDigits,
+} from '../utils/taxCalculator';
 
 export type DosenSubView = 'monitoring' | 'mahasiswa' | 'kasus';
+
+interface EvaluationResult {
+  status: 'BELUM' | 'BENAR' | 'SALAH' | 'TERLAPOR';
+  score: number | null;
+  diff: number | null;
+  expectedJenis: SptKind | null;
+  expectedKurangBayar: number | null;
+}
+
+interface AnswerKeyInfo {
+  expectedJenis: SptKind;
+  expectedKurangBayar: number | null;
+  summary: string;
+}
 
 interface StudentRow {
   id: number;
@@ -25,6 +46,7 @@ interface StudentRow {
   durationMinutes: number | null;
   updatedAt: string | null;
   lastActiveIso: string | null;
+  evaluation: EvaluationResult;
 }
 
 interface OverviewData {
@@ -51,6 +73,7 @@ interface OverviewData {
     kurangBayar: number;
     bpeNomor: string | null;
     tanggalLapor: string | null;
+    evaluation: EvaluationResult;
   }[];
   cases: {
     id: number;
@@ -66,6 +89,7 @@ interface OverviewData {
       ptkpStatus: PtkpStatus;
       isPkp: boolean;
     };
+    answerKey: AnswerKeyInfo | null;
   }[];
 }
 
@@ -172,6 +196,12 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
   const [isPkp, setIsPkp] = useState(true);
   const [initialDeposit, setInitialDeposit] = useState('5000000');
   const [initialMode, setInitialMode] = useState<TaxpayerRoleMode>('BADAN');
+  const [scenarioKind, setScenarioKind] = useState<SptKind>('PPN_MASA');
+  const [penjualan, setPenjualan] = useState('100000000');
+  const [pembelian, setPembelian] = useState('40000000');
+  const [kodeTransaksi] = useState<'04' | '01' | '08'>('04');
+  const [brutoBulanan, setBrutoBulanan] = useState('20000000');
+  const [netoSetahun, setNetoSetahun] = useState('250000000');
 
   // Student form & import state
   const [showAddStudent, setShowAddStudent] = useState(false);
@@ -241,6 +271,50 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
 
   const parsedImportRows = useMemo(() => parseStudentImportText(importText), [importText]);
 
+  const answerKeyPreview = useMemo(() => {
+    if (scenarioKind === 'PPN_MASA') {
+      const pk = calculatePpn(Number(penjualan) || 0, kodeTransaksi).ppnNominal;
+      const pm = calculatePpn(Number(pembelian) || 0, '04').ppnNominal;
+      const kb = Math.max(0, pk - pm);
+      return `PPN Keluaran ${formatRupiah(pk)} - PPN Masukan ${formatRupiah(pm)} = Kurang Bayar ${formatRupiah(kb)}`;
+    }
+    if (scenarioKind === 'PPH_TAHUNAN_OP') {
+      const res = calculatePph21AnnualUuHpp(Number(netoSetahun) || 0, ptkpStatus);
+      return `PKP ${formatRupiah(res.pkpNominal)} (${ptkpStatus}) -> PPh Setahun ${formatRupiah(res.pphSetahun)}`;
+    }
+    const ter = calculatePph21Ter(Number(brutoBulanan) || 0, ptkpStatus);
+    return `TER Kategori ${ter.kategori} (${ter.tarifPersen}%) -> PPh 21 Masa ${formatRupiah(ter.pphTerutang)}`;
+  }, [scenarioKind, penjualan, pembelian, kodeTransaksi, brutoBulanan, netoSetahun, ptkpStatus]);
+
+  const renderEvalBadge = (ev: EvaluationResult) => {
+    if (ev.status === 'BELUM') {
+      return (
+        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F2F1EF] text-[#011E60]/55">
+          Belum lapor
+        </span>
+      );
+    }
+    if (ev.status === 'BENAR' || ev.status === 'TERLAPOR') {
+      return (
+        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-[#1E7A4C]">
+          Benar · {ev.score ?? 100}%
+        </span>
+      );
+    }
+    return (
+      <div>
+        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-[#B3261E]">
+          Perlu cek · {ev.score ?? 0}%
+        </span>
+        {ev.diff !== null && ev.diff > 0 && (
+          <div className="text-[11px] text-[#B3261E]/80 mt-0.5">
+            Selisih {formatRupiah(ev.diff)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const handleCreateCase = async (e: React.FormEvent) => {
     e.preventDefault();
     if (savingCase) return;
@@ -263,6 +337,12 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
           isPkp,
           initialDeposit: Number(initialDeposit) || 0,
           initialMode,
+          scenarioKind,
+          penjualan: Number(penjualan) || 0,
+          pembelian: Number(pembelian) || 0,
+          kodeTransaksi,
+          brutoBulanan: Number(brutoBulanan) || 0,
+          netoSetahun: Number(netoSetahun) || 0,
         }),
       });
       if (res.ok) {
@@ -599,6 +679,94 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                   </label>
                 </div>
               </div>
+
+              {/* Parameter Soal & Auto-Generate Kunci Jawaban */}
+              <div className="p-4 rounded-xl bg-white border border-[#011E60]/12 space-y-3">
+                <div className="text-xs font-bold text-[#011E60]">
+                  Target & kunci jawaban otomatis (Rule-Based Tax Engine)
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                      Jenis SPT target
+                    </label>
+                    <CustomSelect
+                      value={scenarioKind}
+                      onChange={(val) => setScenarioKind(val as SptKind)}
+                      ariaLabel="Jenis SPT target"
+                      options={[
+                        { value: 'PPN_MASA', label: 'SPT Masa PPN' },
+                        { value: 'PPH21_MASA', label: 'SPT Masa PPh 21 (TER)' },
+                        { value: 'PPH_TAHUNAN_OP', label: 'SPT Tahunan OP (UU HPP)' },
+                      ]}
+                    />
+                  </div>
+
+                  {scenarioKind === 'PPN_MASA' && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                          Nilai penjualan (Rp)
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={formatThousands(penjualan)}
+                          onChange={(e) => setPenjualan(parseDigits(e.target.value))}
+                          className="input-field bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                          Nilai pembelian / PM (Rp)
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={formatThousands(pembelian)}
+                          onChange={(e) => setPembelian(parseDigits(e.target.value))}
+                          className="input-field bg-white"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {scenarioKind === 'PPH21_MASA' && (
+                    <div>
+                      <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                        Penghasilan bruto bulanan (Rp)
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={formatThousands(brutoBulanan)}
+                        onChange={(e) => setBrutoBulanan(parseDigits(e.target.value))}
+                        className="input-field bg-white"
+                      />
+                    </div>
+                  )}
+
+                  {scenarioKind === 'PPH_TAHUNAN_OP' && (
+                    <div>
+                      <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                        Penghasilan neto setahun (Rp)
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={formatThousands(netoSetahun)}
+                        onChange={(e) => setNetoSetahun(parseDigits(e.target.value))}
+                        className="input-field bg-white"
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="text-xs text-[#011E60]/75 bg-[#F2F1EF]/70 px-3 py-2 rounded-lg">
+                  <span className="font-semibold text-[#011E60]">Kunci jawaban otomatis: </span>
+                  {answerKeyPreview}
+                </div>
+              </div>
+
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
@@ -620,6 +788,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                 <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/55">
                   <th className="py-3 pr-4">Judul</th>
                   <th className="py-3 px-3">Wajib pajak</th>
+                  <th className="py-3 px-3">Kunci jawaban</th>
                   <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-3 text-right">Deposit</th>
                   <th className="py-3 pl-3 text-right">Aksi</th>
@@ -628,7 +797,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
               <tbody className="text-sm divide-y divide-[#011E60]/8">
                 {!data || data.cases.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-[#011E60]/50">
+                    <td colSpan={6} className="py-6 text-center text-[#011E60]/50">
                       Belum ada studi kasus.
                     </td>
                   </tr>
@@ -644,6 +813,20 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                         <div className="text-[#011E60]/45">
                           {c.profile.namaOp} ({c.profile.ptkpStatus})
                         </div>
+                      </td>
+                      <td className="py-3 px-3 text-xs text-[#011E60]/70 max-w-[240px]">
+                        {c.answerKey ? (
+                          <div>
+                            <div className="font-semibold text-[#011E60]">
+                              {formatJenis(c.answerKey.expectedJenis)}
+                            </div>
+                            <div className="text-[#011E60]/55 line-clamp-2">
+                              {c.answerKey.summary}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-[#011E60]/45">Manual</span>
+                        )}
                       </td>
                       <td className="py-3 px-3">
                         <button
@@ -985,6 +1168,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                   <th className="py-3 px-3">Studi kasus</th>
                   <th className="py-3 px-3 min-w-[180px]">Progres</th>
                   <th className="py-3 px-3">Tahap saat ini</th>
+                  <th className="py-3 px-3">Penilaian</th>
                   <th className="py-3 px-3 text-right">Waktu pengerjaan</th>
                   <th className="py-3 pl-3 text-right">Terakhir aktif</th>
                 </tr>
@@ -1042,6 +1226,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                         {row.stage}
                       </span>
                     </td>
+                    <td className="py-3 px-3">{renderEvalBadge(row.evaluation)}</td>
                     <td className="py-3 px-3 text-right text-[#011E60] whitespace-nowrap">
                       {formatDuration(row.durationMinutes)}
                     </td>
@@ -1075,6 +1260,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                   <th className="py-3 px-3">Jenis SPT</th>
                   <th className="py-3 px-3">Wajib pajak</th>
                   <th className="py-3 px-3">Status</th>
+                  <th className="py-3 px-3">Penilaian</th>
                   <th className="py-3 px-3 text-right">Nominal</th>
                   <th className="py-3 pl-3 text-right">Nomor BPE</th>
                 </tr>
@@ -1107,6 +1293,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                         {formatStatus(item.status)}
                       </span>
                     </td>
+                    <td className="py-3 px-3">{renderEvalBadge(item.evaluation)}</td>
                     <td className="py-3 px-3 text-right font-semibold text-[#011E60]">
                       {item.kurangBayar !== 0 ? formatRupiah(item.kurangBayar) : 'Nihil'}
                     </td>

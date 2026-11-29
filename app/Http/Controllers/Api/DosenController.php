@@ -82,19 +82,211 @@ class DosenController extends Controller
         ];
     }
 
+    private const PTKP_NOMINAL = [
+        'TK/0' => 54000000,
+        'TK/1' => 58500000,
+        'TK/2' => 63000000,
+        'TK/3' => 67500000,
+        'K/0' => 58500000,
+        'K/1' => 63000000,
+        'K/2' => 67500000,
+        'K/3' => 72000000,
+    ];
+
+    private function calculateAnnualPphUuHpp(int $netoSetahun, string $ptkpStatus): int
+    {
+        $ptkp = self::PTKP_NOMINAL[$ptkpStatus] ?? 54000000;
+        $rawPkp = max(0, $netoSetahun - $ptkp);
+        $pkp = (int) (floor($rawPkp / 1000) * 1000);
+
+        $layers = [
+            [0, 60000000, 0.05],
+            [60000000, 250000000, 0.15],
+            [250000000, 500000000, 0.25],
+            [500000000, 5000000000, 0.30],
+            [5000000000, PHP_INT_MAX, 0.35],
+        ];
+
+        $tax = 0;
+        foreach ($layers as [$min, $max, $rate]) {
+            $upper = min($pkp, $max);
+            $slice = max(0, $upper - $min);
+            $tax += (int) round($slice * $rate);
+        }
+        return $tax;
+    }
+
+    private function computeAnswerKey(string $scenarioKind, array $params, string $ptkpStatus): array
+    {
+        if ($scenarioKind === 'PPN_MASA') {
+            $penjualan = max(0, (int) ($params['penjualan'] ?? 0));
+            $pembelian = max(0, (int) ($params['pembelian'] ?? 0));
+            $kode = (string) ($params['kodeTransaksi'] ?? '04');
+
+            $ppnKeluaran = match ($kode) {
+                '01' => (int) round($penjualan * 0.12),
+                '08' => 0,
+                default => (int) round(round($penjualan * 11 / 12) * 0.12),
+            };
+            $ppnMasukan = (int) round(round($pembelian * 11 / 12) * 0.12);
+            $kurangBayar = max(0, $ppnKeluaran - $ppnMasukan);
+
+            return [
+                'expectedJenis' => 'PPN_MASA',
+                'expectedKurangBayar' => $kurangBayar,
+                'summary' => "PPN Keluaran Rp" . number_format($ppnKeluaran, 0, ',', '.')
+                    . " - PPN Masukan Rp" . number_format($ppnMasukan, 0, ',', '.')
+                    . " = Kurang Bayar Rp" . number_format($kurangBayar, 0, ',', '.'),
+            ];
+        }
+
+        if ($scenarioKind === 'PPH_TAHUNAN_OP') {
+            $neto = max(0, (int) ($params['netoSetahun'] ?? 0));
+            $pph = $this->calculateAnnualPphUuHpp($neto, $ptkpStatus);
+
+            return [
+                'expectedJenis' => 'PPH_TAHUNAN_OP',
+                'expectedKurangBayar' => $pph,
+                'summary' => "Neto Rp" . number_format($neto, 0, ',', '.')
+                    . " (PTKP {$ptkpStatus}) -> PPh Terutang Rp" . number_format($pph, 0, ',', '.'),
+            ];
+        }
+
+        // PPH21_MASA
+        $bruto = max(0, (int) ($params['brutoBulanan'] ?? 0));
+        // Estimasi tarif TER sederhana (konsisten dengan range TER PP 58/2023)
+        $rate = $bruto <= 5400000 ? 0.0 : ($bruto <= 10000000 ? 0.02 : ($bruto <= 25000000 ? 0.09 : ($bruto <= 50000000 ? 0.16 : 0.21)));
+        $pph21 = (int) round($bruto * $rate);
+
+        return [
+            'expectedJenis' => 'PPH21_MASA',
+            'expectedKurangBayar' => $pph21,
+            'summary' => "Bruto Rp" . number_format($bruto, 0, ',', '.')
+                . " (PTKP {$ptkpStatus}) -> Estimasi PPh 21 Rp" . number_format($pph21, 0, ',', '.'),
+        ];
+    }
+
+    private function resolveCaseAnswerKey(?CaseStudy $case): ?array
+    {
+        if (!$case) {
+            return null;
+        }
+        $profile = is_array($case->profile_json) ? $case->profile_json : [];
+        if (!empty($profile['answerKey']) && is_array($profile['answerKey'])) {
+            return $profile['answerKey'];
+        }
+
+        return match ($case->slug) {
+            'kasus-pt-tanjung-raya' => [
+                'expectedJenis' => 'PPN_MASA',
+                'expectedKurangBayar' => 6600000,
+                'summary' => 'PPN Keluaran Rp11.000.000 - PPN Masukan Rp4.400.000 = Kurang Bayar Rp6.600.000',
+            ],
+            'kasus-hendra-pph21' => [
+                'expectedJenis' => 'PPH_TAHUNAN_OP',
+                'expectedKurangBayar' => 147400000,
+                'summary' => 'Neto Rp750.000.000 (PTKP K/3 Rp72.000.000, PKP Rp678.000.000) -> PPh UU HPP Rp147.400.000',
+            ],
+            'kasus-ariel-tk3' => [
+                'expectedJenis' => 'PPH_TAHUNAN_OP',
+                'expectedKurangBayar' => null,
+                'summary' => 'SPT Tahunan OP (PTKP TK/3 & Bupot Unifikasi PPh 23)',
+            ],
+            default => null,
+        };
+    }
+
+    private function evaluateSubmission(?SptSubmission $sub, ?array $answerKey): array
+    {
+        if (!$sub || $sub->status !== 'DILAPORKAN') {
+            return [
+                'status' => 'BELUM',
+                'score' => null,
+                'diff' => null,
+                'expectedJenis' => $answerKey['expectedJenis'] ?? null,
+                'expectedKurangBayar' => $answerKey['expectedKurangBayar'] ?? null,
+            ];
+        }
+
+        if (!$answerKey) {
+            return [
+                'status' => 'TERLAPOR',
+                'score' => 100,
+                'diff' => 0,
+                'expectedJenis' => null,
+                'expectedKurangBayar' => null,
+            ];
+        }
+
+        $expectedJenis = $answerKey['expectedJenis'] ?? null;
+        $expectedNominal = $answerKey['expectedKurangBayar'] ?? null;
+        $jenisOk = !$expectedJenis || $sub->jenis === $expectedJenis;
+
+        if ($expectedNominal === null) {
+            return [
+                'status' => $jenisOk ? 'BENAR' : 'SALAH',
+                'score' => $jenisOk ? 100 : 0,
+                'diff' => 0,
+                'expectedJenis' => $expectedJenis,
+                'expectedKurangBayar' => null,
+            ];
+        }
+
+        $diff = (int) abs(((int) $sub->kurang_bayar) - ((int) $expectedNominal));
+        $nominalOk = $diff <= 1000;
+
+        if ($jenisOk && $nominalOk) {
+            $score = 100;
+            $status = 'BENAR';
+        } elseif ($jenisOk || $nominalOk) {
+            $score = 50;
+            $status = 'SALAH';
+        } else {
+            $score = 0;
+            $status = 'SALAH';
+        }
+
+        return [
+            'status' => $status,
+            'score' => $score,
+            'diff' => $diff,
+            'expectedJenis' => $expectedJenis,
+            'expectedKurangBayar' => (int) $expectedNominal,
+        ];
+    }
+
     public function overview(): JsonResponse
     {
+        $allCases = CaseStudy::orderByDesc('id')->get();
+        $answerKeysByTitle = [];
+        foreach ($allCases as $c) {
+            $answerKeysByTitle[$c->judul] = $this->resolveCaseAnswerKey($c);
+        }
+
         $students = Student::with(['sandboxSession', 'sptSubmissions'])
             ->where('role', 'student')
             ->orderBy('nim')
             ->get()
-            ->map(function (Student $s) {
-                $reportedCount = $s->sptSubmissions->where('status', 'DILAPORKAN')->count();
+            ->map(function (Student $s) use ($answerKeysByTitle) {
+                $reportedSubs = $s->sptSubmissions->where('status', 'DILAPORKAN');
+                $reportedCount = $reportedSubs->count();
                 $session = $s->sandboxSession;
                 $progress = $this->computeProgress($session?->state_json);
                 $durationMinutes = $session
                     ? (int) $session->created_at->diffInMinutes($session->updated_at)
                     : null;
+
+                $activeTitle = $session?->case_title;
+                $matchedSub = $activeTitle
+                    ? $reportedSubs->where('case_title', $activeTitle)->sortByDesc('updated_at')->first()
+                    : null;
+                if (!$matchedSub) {
+                    $matchedSub = $reportedSubs->sortByDesc('updated_at')->first();
+                }
+
+                $targetTitle = $matchedSub?->case_title ?? $activeTitle;
+                $answerKey = $targetTitle ? ($answerKeysByTitle[$targetTitle] ?? null) : null;
+                $evaluation = $this->evaluateSubmission($matchedSub, $answerKey);
 
                 return [
                     'id' => $s->id,
@@ -103,7 +295,7 @@ class DosenController extends Controller
                     'nama' => $s->nama,
                     'kelas' => $s->kelas,
                     'prodi' => $s->prodi,
-                    'caseTitle' => $session?->case_title,
+                    'caseTitle' => $activeTitle,
                     'depositBalance' => $session?->deposit_balance ?? 0,
                     'missionCompleted' => $session?->mission_completed ?? 0,
                     'reportedSptCount' => $reportedCount,
@@ -114,6 +306,7 @@ class DosenController extends Controller
                     'durationMinutes' => $durationMinutes,
                     'updatedAt' => $session?->updated_at?->format('Y-m-d H:i'),
                     'lastActiveIso' => $session?->updated_at?->toIso8601String(),
+                    'evaluation' => $evaluation,
                 ];
             });
 
@@ -128,34 +321,37 @@ class DosenController extends Controller
             ->orderByDesc('updated_at')
             ->limit(100)
             ->get()
-            ->map(fn (SptSubmission $row) => [
-                'id' => $row->id,
-                'nim' => $row->student?->nim ?? '-',
-                'nama' => $row->student?->nama ?? '-',
-                'kelas' => $row->student?->kelas ?? '-',
-                'caseTitle' => $row->case_title,
-                'wpNama' => $row->wp_nama,
-                'wpNpwp' => $row->wp_npwp,
-                'jenis' => $row->jenis,
-                'masaPajak' => $row->masa_pajak,
-                'status' => $row->status,
-                'kurangBayar' => $row->kurang_bayar,
-                'bpeNomor' => $row->bpe_nomor,
-                'tanggalLapor' => $row->tanggal_lapor,
-            ]);
+            ->map(function (SptSubmission $row) use ($answerKeysByTitle) {
+                $answerKey = $answerKeysByTitle[$row->case_title] ?? null;
+                return [
+                    'id' => $row->id,
+                    'nim' => $row->student?->nim ?? '-',
+                    'nama' => $row->student?->nama ?? '-',
+                    'kelas' => $row->student?->kelas ?? '-',
+                    'caseTitle' => $row->case_title,
+                    'wpNama' => $row->wp_nama,
+                    'wpNpwp' => $row->wp_npwp,
+                    'jenis' => $row->jenis,
+                    'masaPajak' => $row->masa_pajak,
+                    'status' => $row->status,
+                    'kurangBayar' => $row->kurang_bayar,
+                    'bpeNomor' => $row->bpe_nomor,
+                    'tanggalLapor' => $row->tanggal_lapor,
+                    'evaluation' => $this->evaluateSubmission($row, $answerKey),
+                ];
+            });
 
-        $cases = CaseStudy::orderByDesc('id')
-            ->get()
-            ->map(fn (CaseStudy $c) => [
-                'id' => $c->id,
-                'slug' => $c->slug,
-                'judul' => $c->judul,
-                'deskripsi' => $c->deskripsi,
-                'initialMode' => $c->initial_mode,
-                'initialDeposit' => $c->initial_deposit,
-                'isActive' => $c->is_active,
-                'profile' => $c->profile_json,
-            ]);
+        $cases = $allCases->map(fn (CaseStudy $c) => [
+            'id' => $c->id,
+            'slug' => $c->slug,
+            'judul' => $c->judul,
+            'deskripsi' => $c->deskripsi,
+            'initialMode' => $c->initial_mode,
+            'initialDeposit' => $c->initial_deposit,
+            'isActive' => $c->is_active,
+            'profile' => $c->profile_json,
+            'answerKey' => $this->resolveCaseAnswerKey($c),
+        ]);
 
         return response()->json([
             'summary' => [
@@ -187,12 +383,44 @@ class DosenController extends Controller
             'isPkp' => ['required', 'boolean'],
             'initialDeposit' => ['required', 'integer', 'min:0'],
             'initialMode' => ['required', 'in:OP,BADAN'],
+            'scenarioKind' => ['nullable', 'in:PPN_MASA,PPH21_MASA,PPH_TAHUNAN_OP'],
+            'penjualan' => ['nullable', 'integer', 'min:0'],
+            'pembelian' => ['nullable', 'integer', 'min:0'],
+            'kodeTransaksi' => ['nullable', 'in:01,04,08'],
+            'brutoBulanan' => ['nullable', 'integer', 'min:0'],
+            'netoSetahun' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $cleanOp = str_pad(preg_replace('/\D/', '', $validated['npwpOp16']) ?? '', 16, '0');
         $cleanBadan = str_pad(preg_replace('/\D/', '', $validated['npwpBadan16']) ?? '', 16, '0');
         $baseSlug = Str::slug($validated['judul']) ?: 'kasus';
         $slug = $baseSlug . '-' . strtolower(Str::random(5));
+
+        $answerKey = null;
+        if (!empty($validated['scenarioKind'])) {
+            $answerKey = $this->computeAnswerKey(
+                $validated['scenarioKind'],
+                $validated,
+                $validated['ptkpStatus']
+            );
+        }
+
+        $profile = [
+            'namaOp' => trim($validated['namaOp']),
+            'npwpOp16' => substr($cleanOp, 0, 16),
+            'ptkpStatus' => $validated['ptkpStatus'],
+            'pekerjaanOp' => 'Wajib Pajak Studi Kasus',
+            'namaBadan' => trim($validated['namaBadan']),
+            'npwpBadan16' => substr($cleanBadan, 0, 16),
+            'nitku22' => substr($cleanBadan, 0, 16) . '000001',
+            'klu' => '62019 — Aktivitas Jasa & Perdagangan Umum',
+            'isPkp' => (bool) $validated['isPkp'],
+            'alamat' => 'Bandung, Jawa Barat',
+            'passphrase' => 'PajakAman!2026',
+        ];
+        if ($answerKey !== null) {
+            $profile['answerKey'] = $answerKey;
+        }
 
         $case = CaseStudy::create([
             'slug' => $slug,
@@ -202,19 +430,7 @@ class DosenController extends Controller
             'fokus_materi' => 'Studi kasus dosen',
             'initial_mode' => $validated['initialMode'],
             'initial_deposit' => (int) $validated['initialDeposit'],
-            'profile_json' => [
-                'namaOp' => trim($validated['namaOp']),
-                'npwpOp16' => substr($cleanOp, 0, 16),
-                'ptkpStatus' => $validated['ptkpStatus'],
-                'pekerjaanOp' => 'Wajib Pajak Studi Kasus',
-                'namaBadan' => trim($validated['namaBadan']),
-                'npwpBadan16' => substr($cleanBadan, 0, 16),
-                'nitku22' => substr($cleanBadan, 0, 16) . '000001',
-                'klu' => '62019 — Aktivitas Jasa & Perdagangan Umum',
-                'isPkp' => (bool) $validated['isPkp'],
-                'alamat' => 'Bandung, Jawa Barat',
-                'passphrase' => 'PajakAman!2026',
-            ],
+            'profile_json' => $profile,
             'seed_invoices_json' => [],
             'seed_bupots_json' => [],
             'is_active' => true,
