@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($students as $row) {
+            $row['email'] = strtolower($row['nim']) . '@fellow.lpkia.ac.id';
             Student::updateOrCreate(['nim' => $row['nim']], $row);
         }
 

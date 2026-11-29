@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { CASE_PRESETS } from '../data/casePresets';
-import { findStudentByNim } from '../data/studentSeeder';
 import {
   ActivityLog,
   BillingCode,
@@ -51,7 +50,12 @@ interface CoretaxContextValue {
   student: StudentRecord | null;
   sandbox: SandboxState | null;
   cases: CaseStudyPreset[];
-  loginByNim: (nim: string) => Promise<{ ok: boolean; message?: string }>;
+  loginWithEmail: (email: string, password: string) => Promise<{ ok: boolean; message?: string }>;
+  registerFellowPassword: (
+    email: string,
+    password: string,
+    passwordConfirmation: string
+  ) => Promise<{ ok: boolean; message?: string }>;
   loginStudent: (student: StudentRecord) => void;
   logoutStudent: () => void;
   startPresetCase: (preset: CaseStudyPreset) => void;
@@ -226,6 +230,29 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, []);
 
+  // Complete Google OAuth session login if redirected back from /auth/google/callback
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('google_login') !== '1') return;
+
+    fetch('/auth/session', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.student) {
+          setStudent(data.student as StudentRecord);
+          if (data.sandbox) {
+            skipNextSyncRef.current = true;
+            setSandbox(data.sandbox as SandboxState);
+          } else {
+            setSandbox(null);
+          }
+        }
+      })
+      .finally(() => {
+        window.history.replaceState({}, '', '/');
+      });
+  }, []);
+
   // Rehydrate sandbox from MySQL when page reloads with existing student
   useEffect(() => {
     if (!student) return;
@@ -301,10 +328,13 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [student, sandbox]);
 
-  const loginByNim = async (nimInput: string): Promise<{ ok: boolean; message?: string }> => {
-    const cleaned = nimInput.trim();
-    if (!cleaned) {
-      return { ok: false, message: 'NIM tidak ditemukan. Masukkan NIM yang terdaftar.' };
+  const loginWithEmail = async (
+    emailInput: string,
+    password: string
+  ): Promise<{ ok: boolean; message?: string }> => {
+    const email = emailInput.trim().toLowerCase();
+    if (!email || !password) {
+      return { ok: false, message: 'Masukkan email kampus dan password.' };
     }
 
     try {
@@ -314,13 +344,12 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ nim: cleaned }),
+        body: JSON.stringify({ email, password }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        const rec = data.student as StudentRecord;
-        setStudent(rec);
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.student) {
+        setStudent(data.student as StudentRecord);
         if (data.sandbox) {
           skipNextSyncRef.current = true;
           setSandbox(data.sandbox as SandboxState);
@@ -330,27 +359,64 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return { ok: true };
       }
 
-      if (res.status === 404 || res.status === 422) {
-        const err = await res.json().catch(() => null);
-        return {
-          ok: false,
-          message: err?.message ?? 'NIM tidak ditemukan. Masukkan NIM yang terdaftar.',
-        };
-      }
+      return {
+        ok: false,
+        message: data?.message ?? 'Email atau password tidak valid.',
+      };
     } catch {
-      // Fallback to local seeder if offline
+      return { ok: false, message: 'Gagal terhubung ke server.' };
+    }
+  };
+
+  const registerFellowPassword = async (
+    emailInput: string,
+    password: string,
+    passwordConfirmation: string
+  ): Promise<{ ok: boolean; message?: string }> => {
+    const email = emailInput.trim().toLowerCase();
+    if (!email || !password) {
+      return { ok: false, message: 'Masukkan email kampus dan password baru.' };
     }
 
-    const fallback = findStudentByNim(cleaned);
-    if (!fallback) {
-      return { ok: false, message: 'NIM tidak ditemukan. Masukkan NIM yang terdaftar.' };
+    try {
+      const res = await fetch('/api/auth/register-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          password_confirmation: passwordConfirmation,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.student) {
+        setStudent(data.student as StudentRecord);
+        if (data.sandbox) {
+          skipNextSyncRef.current = true;
+          setSandbox(data.sandbox as SandboxState);
+        } else {
+          setSandbox(null);
+        }
+        return { ok: true };
+      }
+
+      const firstError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+      return {
+        ok: false,
+        message: (firstError as string | undefined) ?? data?.message ?? 'Gagal membuat password.',
+      };
+    } catch {
+      return { ok: false, message: 'Gagal terhubung ke server.' };
     }
-    loginStudent(fallback);
-    return { ok: true };
   };
 
   const loginStudent = (rec: StudentRecord) => {
-    void loginByNim(rec.nim);
+    setStudent(rec);
+    setSandbox(null);
   };
 
   const logoutStudent = () => {
@@ -1030,7 +1096,8 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
         student,
         sandbox,
         cases,
-        loginByNim,
+        loginWithEmail,
+        registerFellowPassword,
         loginStudent,
         logoutStudent,
         startPresetCase,

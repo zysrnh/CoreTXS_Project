@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\SandboxController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/register-password', [AuthController::class, 'registerPassword']);
 Route::get('/students', [AuthController::class, 'students']);
 
 Route::get('/cases', [SandboxController::class, 'cases']);

@@ -10,10 +10,18 @@ class Student extends Model
 {
     protected $fillable = [
         'nim',
+        'email',
         'nama',
         'kelas',
         'prodi',
         'role',
+        'password',
+        'google_id',
+    ];
+
+    protected $hidden = [
+        'password',
+        'google_id',
     ];
 
     public function sandboxSession(): HasOne
