@@ -166,20 +166,23 @@ export const DosenDashboardPage: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card-surface p-5 space-y-1">
-          <div className="text-xs font-medium text-slate-400">Mahasiswa terdaftar</div>
-          <div className="text-2xl font-bold text-slate-900">{data?.summary.totalStudents ?? 0}</div>
+          <div className="text-xs font-semibold text-[#6A7FC0]">Mahasiswa terdaftar</div>
+          <div className="text-2xl font-bold text-[#011E60]">{data?.summary.totalStudents ?? 0}</div>
         </div>
         <div className="card-surface p-5 space-y-1">
-          <div className="text-xs font-medium text-slate-400">Sesi aktif</div>
-          <div className="text-2xl font-bold text-[#0066FF]">{data?.summary.activeSessions ?? 0}</div>
+          <div className="text-xs font-semibold text-[#6A7FC0]">Sesi aktif</div>
+          <div className="text-2xl font-bold text-[#011E60]">{data?.summary.activeSessions ?? 0}</div>
         </div>
         <div className="card-surface p-5 space-y-1">
-          <div className="text-xs font-medium text-slate-400">SPT dilaporkan</div>
+          <div className="text-xs font-semibold text-[#6A7FC0]">SPT dilaporkan</div>
           <div className="text-2xl font-bold text-[#1E7A4C]">{data?.summary.reportedSpt ?? 0}</div>
         </div>
-        <div className="card-surface p-5 space-y-1">
-          <div className="text-xs font-medium text-slate-400">Studi kasus aktif</div>
-          <div className="text-2xl font-bold text-slate-900">{data?.summary.totalCases ?? 0}</div>
+        <div className="rounded-2xl bg-[#011E60] text-[#F2F1EF] p-5 space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs text-[#F2F1EF]/70">
+            <span className="w-2 h-2 rounded-full bg-[#F7B700]" />
+            Studi kasus aktif
+          </div>
+          <div className="text-2xl font-bold">{data?.summary.totalCases ?? 0}</div>
         </div>
       </div>
 
@@ -187,8 +190,8 @@ export const DosenDashboardPage: React.FC = () => {
       <div className="card-surface p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Kelola studi kasus</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-lg font-bold text-[#011E60]">Kelola studi kasus</h2>
+            <p className="text-xs text-[#011E60]/60">
               Studi kasus aktif otomatis muncul di sidebar dan halaman pilihan mahasiswa.
             </p>
           </div>
@@ -205,11 +208,11 @@ export const DosenDashboardPage: React.FC = () => {
         {showCreateForm && (
           <form
             onSubmit={handleCreateCase}
-            className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4"
+            className="p-5 rounded-xl bg-[#F2F1EF]/75 border border-[#011E60]/12 space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                   Judul studi kasus
                 </label>
                 <input
@@ -222,7 +225,7 @@ export const DosenDashboardPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                   Deskripsi singkat
                 </label>
                 <input
@@ -235,7 +238,7 @@ export const DosenDashboardPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                   Nama WP orang pribadi
                 </label>
                 <input
@@ -248,7 +251,7 @@ export const DosenDashboardPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">NPWP OP</label>
+                  <label className="block text-xs font-medium text-[#011E60]/70 mb-1">NPWP OP</label>
                   <input
                     type="text"
                     value={npwpOp16}
@@ -259,7 +262,7 @@ export const DosenDashboardPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">PTKP</label>
+                  <label className="block text-xs font-medium text-[#011E60]/70 mb-1">PTKP</label>
                   <select
                     value={ptkpStatus}
                     onChange={(e) => setPtkpStatus(e.target.value as PtkpStatus)}
@@ -274,7 +277,7 @@ export const DosenDashboardPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                   Nama WP badan
                 </label>
                 <input
@@ -287,7 +290,7 @@ export const DosenDashboardPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                  <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                     NPWP Badan
                   </label>
                   <input
@@ -300,7 +303,7 @@ export const DosenDashboardPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                  <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
                     Deposit awal (Rp)
                   </label>
                   <input
@@ -314,12 +317,12 @@ export const DosenDashboardPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-sm text-[#011E60] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isPkp}
                     onChange={(e) => setIsPkp(e.target.checked)}
-                    className="w-4 h-4 accent-[#0066FF]"
+                    className="w-4 h-4 accent-[#011E60]"
                   />
                   PKP aktif
                 </label>
@@ -353,7 +356,7 @@ export const DosenDashboardPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+              <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/55">
                 <th className="py-3 pr-4">Judul</th>
                 <th className="py-3 px-3">Wajib pajak</th>
                 <th className="py-3 px-3">Status</th>
@@ -361,23 +364,23 @@ export const DosenDashboardPage: React.FC = () => {
                 <th className="py-3 pl-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="text-sm divide-y divide-slate-100">
+            <tbody className="text-sm divide-y divide-[#011E60]/8">
               {!data || data.cases.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-slate-400">
+                  <td colSpan={5} className="py-6 text-center text-[#011E60]/50">
                     Belum ada studi kasus.
                   </td>
                 </tr>
               ) : (
                 data.cases.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/70">
+                  <tr key={c.id} className="hover:bg-[#F2F1EF]/50">
                     <td className="py-3 pr-4">
-                      <div className="font-semibold text-slate-900">{c.judul}</div>
-                      <div className="text-xs text-slate-500 line-clamp-1">{c.deskripsi}</div>
+                      <div className="font-semibold text-[#011E60]">{c.judul}</div>
+                      <div className="text-xs text-[#011E60]/60 line-clamp-1">{c.deskripsi}</div>
                     </td>
-                    <td className="py-3 px-3 text-xs text-slate-600">
+                    <td className="py-3 px-3 text-xs text-[#011E60]/75">
                       <div>{c.profile.namaBadan}</div>
-                      <div className="text-slate-400">
+                      <div className="text-[#011E60]/50">
                         {c.profile.namaOp} ({c.profile.ptkpStatus})
                       </div>
                     </td>
@@ -388,13 +391,13 @@ export const DosenDashboardPage: React.FC = () => {
                         className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                           c.isActive
                             ? 'bg-emerald-50 text-[#1E7A4C]'
-                            : 'bg-slate-100 text-slate-500'
+                            : 'bg-[#F2F1EF] text-[#011E60]/55'
                         }`}
                       >
                         {c.isActive ? 'Aktif' : 'Nonaktif'}
                       </button>
                     </td>
-                    <td className="py-3 px-3 text-right font-medium text-slate-900">
+                    <td className="py-3 px-3 text-right font-medium text-[#011E60]">
                       {formatRupiah(c.initialDeposit)}
                     </td>
                     <td className="py-3 pl-3 text-right">
@@ -402,7 +405,7 @@ export const DosenDashboardPage: React.FC = () => {
                         type="button"
                         onClick={() => void handleDeleteCase(c.id)}
                         aria-label={`Hapus ${c.judul}`}
-                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-[#B3261E] hover:bg-red-50 cursor-pointer"
+                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#011E60]/45 hover:text-[#B3261E] hover:bg-red-50 cursor-pointer"
                       >
                         <Trash2 size={16} strokeWidth={1.75} />
                       </button>
@@ -418,7 +421,7 @@ export const DosenDashboardPage: React.FC = () => {
       {/* Progres Mahasiswa */}
       <div className="card-surface p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-slate-900">Progres mahasiswa</h2>
+          <h2 className="text-lg font-bold text-[#011E60]">Progres mahasiswa</h2>
           <button
             type="button"
             onClick={() => void fetchOverview()}
@@ -434,12 +437,12 @@ export const DosenDashboardPage: React.FC = () => {
             {error}
           </p>
         ) : !data || data.students.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">Belum ada data mahasiswa.</p>
+          <p className="py-6 text-center text-sm text-[#011E60]/50">Belum ada data mahasiswa.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/55">
                   <th className="py-3 pr-4">NIM</th>
                   <th className="py-3 px-3">Nama</th>
                   <th className="py-3 px-3">Studi kasus</th>
@@ -448,21 +451,21 @@ export const DosenDashboardPage: React.FC = () => {
                   <th className="py-3 pl-3 text-right">Pembaruan</th>
                 </tr>
               </thead>
-              <tbody className="text-sm divide-y divide-slate-100">
+              <tbody className="text-sm divide-y divide-[#011E60]/8">
                 {data.students.map((row) => (
-                  <tr key={row.nim} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4 text-slate-700 whitespace-nowrap">{row.nim}</td>
-                    <td className="py-3 px-3 font-semibold text-slate-900">{row.nama}</td>
-                    <td className="py-3 px-3 text-slate-500">
+                  <tr key={row.nim} className="hover:bg-[#F2F1EF]/50">
+                    <td className="py-3 pr-4 text-[#011E60]/75 whitespace-nowrap">{row.nim}</td>
+                    <td className="py-3 px-3 font-semibold text-[#011E60]">{row.nama}</td>
+                    <td className="py-3 px-3 text-[#011E60]/60">
                       {row.caseTitle ?? 'Belum memulai'}
                     </td>
-                    <td className="py-3 px-3 text-right text-slate-900">
+                    <td className="py-3 px-3 text-right text-[#011E60]">
                       {formatRupiah(row.depositBalance)}
                     </td>
-                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
+                    <td className="py-3 px-3 text-right font-semibold text-[#011E60]">
                       {row.reportedSptCount}
                     </td>
-                    <td className="py-3 pl-3 text-right text-slate-400 whitespace-nowrap">
+                    <td className="py-3 pl-3 text-right text-[#011E60]/45 whitespace-nowrap">
                       {row.updatedAt ?? '-'}
                     </td>
                   </tr>
@@ -475,16 +478,16 @@ export const DosenDashboardPage: React.FC = () => {
 
       {/* Arsip SPT */}
       <div className="card-surface p-6 space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">Arsip SPT & BPE</h2>
+        <h2 className="text-lg font-bold text-[#011E60]">Arsip SPT & BPE</h2>
         {!data || data.submissions.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">
+          <p className="py-6 text-center text-sm text-[#011E60]/50">
             Belum ada SPT yang tercatat.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/55">
                   <th className="py-3 pr-4">Mahasiswa</th>
                   <th className="py-3 px-3">Jenis SPT</th>
                   <th className="py-3 px-3">Wajib pajak</th>
@@ -493,36 +496,36 @@ export const DosenDashboardPage: React.FC = () => {
                   <th className="py-3 pl-3 text-right">Nomor BPE</th>
                 </tr>
               </thead>
-              <tbody className="text-sm divide-y divide-slate-100">
+              <tbody className="text-sm divide-y divide-[#011E60]/8">
                 {data.submissions.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70">
+                  <tr key={item.id} className="hover:bg-[#F2F1EF]/50">
                     <td className="py-3 pr-4">
-                      <div className="font-semibold text-slate-900">{item.nama}</div>
-                      <div className="text-xs text-slate-400">{item.nim}</div>
+                      <div className="font-semibold text-[#011E60]">{item.nama}</div>
+                      <div className="text-xs text-[#011E60]/50">{item.nim}</div>
                     </td>
                     <td className="py-3 px-3">
-                      <div className="text-slate-900">{formatJenis(item.jenis)}</div>
-                      <div className="text-xs text-slate-400">{item.masaPajak}</div>
+                      <div className="text-[#011E60]">{formatJenis(item.jenis)}</div>
+                      <div className="text-xs text-[#011E60]/50">{item.masaPajak}</div>
                     </td>
                     <td className="py-3 px-3">
-                      <div className="text-slate-900">{item.wpNama}</div>
-                      <div className="text-xs text-slate-400">{item.wpNpwp}</div>
+                      <div className="text-[#011E60]">{item.wpNama}</div>
+                      <div className="text-xs text-[#011E60]/50">{item.wpNpwp}</div>
                     </td>
                     <td className="py-3 px-3">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           item.status === 'DILAPORKAN'
                             ? 'bg-emerald-50 text-[#1E7A4C]'
-                            : 'bg-blue-50 text-[#0066FF]'
+                            : 'bg-[#6A7FC0]/15 text-[#011E60]'
                         }`}
                       >
                         {formatStatus(item.status)}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
+                    <td className="py-3 px-3 text-right font-semibold text-[#011E60]">
                       {item.kurangBayar !== 0 ? formatRupiah(item.kurangBayar) : 'Nihil'}
                     </td>
-                    <td className="py-3 pl-3 text-right text-slate-500 font-mono text-xs whitespace-nowrap">
+                    <td className="py-3 pl-3 text-right text-[#011E60]/60 font-mono text-xs whitespace-nowrap">
                       {item.bpeNomor ?? '-'}
                     </td>
                   </tr>

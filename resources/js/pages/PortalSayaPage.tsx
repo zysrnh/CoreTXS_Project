@@ -34,35 +34,35 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">
           <div className="card-surface p-6 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">Wajib pajak badan</h2>
+            <h2 className="text-lg font-bold text-[#011E60]">Wajib pajak badan</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">Nama</div>
-                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.namaBadan}</div>
+                <div className="text-xs text-[#011E60]/50">Nama</div>
+                <div className="text-sm font-semibold text-[#011E60] mt-1">{profile.namaBadan}</div>
               </div>
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">NPWP</div>
-                <div className="text-sm font-mono font-semibold text-slate-900 mt-1">{profile.npwpBadan16}</div>
+                <div className="text-xs text-[#011E60]/50">NPWP</div>
+                <div className="text-sm font-mono font-semibold text-[#011E60] mt-1">{profile.npwpBadan16}</div>
               </div>
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">NITKU</div>
-                <div className="text-sm font-mono font-semibold text-slate-900 mt-1">{profile.nitku22}</div>
+                <div className="text-xs text-[#011E60]/50">NITKU</div>
+                <div className="text-sm font-mono font-semibold text-[#011E60] mt-1">{profile.nitku22}</div>
               </div>
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">Status PKP</div>
-                <div className="text-sm font-semibold text-slate-900 mt-1">
+                <div className="text-xs text-[#011E60]/50">Status PKP</div>
+                <div className="text-sm font-semibold text-[#011E60] mt-1">
                   {profile.isPkp ? 'Aktif' : 'Non-PKP'}
                 </div>
               </div>
               <div className="sm:col-span-2 tile-surface p-4">
-                <div className="text-xs text-slate-400">KLU dan alamat</div>
-                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.klu}</div>
-                <div className="text-xs text-slate-500 mt-1">{profile.alamat}</div>
+                <div className="text-xs text-[#011E60]/50">KLU dan alamat</div>
+                <div className="text-sm font-semibold text-[#011E60] mt-1">{profile.klu}</div>
+                <div className="text-xs text-[#011E60]/60 mt-1">{profile.alamat}</div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
-              <span className="text-sm text-slate-600">
+            <div className="flex items-center justify-between gap-4 pt-2 border-t border-[#011E60]/10">
+              <span className="text-sm text-[#011E60]/70">
                 {sandbox.activeRole === 'BADAN' ? 'Sedang aktif' : 'Tidak aktif'}
               </span>
               <button
@@ -77,24 +77,24 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
           </div>
 
           <div className="card-surface p-6 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">Wajib pajak pribadi</h2>
+            <h2 className="text-lg font-bold text-[#011E60]">Wajib pajak pribadi</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">Nama</div>
-                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.namaOp}</div>
+                <div className="text-xs text-[#011E60]/50">Nama</div>
+                <div className="text-sm font-semibold text-[#011E60] mt-1">{profile.namaOp}</div>
               </div>
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">NPWP</div>
-                <div className="text-sm font-mono font-semibold text-slate-900 mt-1">{profile.npwpOp16}</div>
+                <div className="text-xs text-[#011E60]/50">NPWP</div>
+                <div className="text-sm font-mono font-semibold text-[#011E60] mt-1">{profile.npwpOp16}</div>
               </div>
               <div className="tile-surface p-4">
-                <div className="text-xs text-slate-400">PTKP</div>
-                <div className="text-sm font-semibold text-slate-900 mt-1">{profile.ptkpStatus}</div>
+                <div className="text-xs text-[#011E60]/50">PTKP</div>
+                <div className="text-sm font-semibold text-[#011E60] mt-1">{profile.ptkpStatus}</div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
-              <span className="text-sm text-slate-600">
+            <div className="flex items-center justify-between gap-4 pt-2 border-t border-[#011E60]/10">
+              <span className="text-sm text-[#011E60]/70">
                 {sandbox.activeRole === 'OP' ? 'Sedang aktif' : 'Tidak aktif'}
               </span>
               <button
@@ -111,10 +111,10 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
 
         <div className="lg:col-span-5 space-y-6">
           <div className="card-surface p-6 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">Kode otorisasi</h2>
+            <h2 className="text-lg font-bold text-[#011E60]">Kode otorisasi</h2>
             <div className="tile-surface p-4">
-              <div className="text-xs text-slate-400">Passphrase aktif</div>
-              <div className="text-sm font-mono font-bold text-slate-900 mt-1">
+              <div className="text-xs text-[#011E60]/50">Passphrase aktif</div>
+              <div className="text-sm font-mono font-bold text-[#011E60] mt-1">
                 {sandbox.profile.passphrase}
               </div>
             </div>
@@ -149,9 +149,9 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
           </div>
 
           <div className="card-surface p-6 space-y-1.5">
-            <div className="text-xs font-medium text-slate-400">Praktikan</div>
-            <div className="text-base font-bold text-slate-900">{student.nama}</div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs font-medium text-[#011E60]/50">Praktikan</div>
+            <div className="text-base font-bold text-[#011E60]">{student.nama}</div>
+            <div className="text-xs text-[#011E60]/60">
               {student.nim} • {student.email ?? `${student.nim.toLowerCase()}@fellow.lpkia.ac.id`}
             </div>
           </div>
@@ -170,15 +170,15 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card-surface p-5 space-y-1">
-          <div className="text-xs text-slate-400">Total debit</div>
-          <div className="text-xl font-bold text-slate-900">{formatRupiah(totalDebit)}</div>
+          <div className="text-xs text-[#011E60]/50">Total debit</div>
+          <div className="text-xl font-bold text-[#011E60]">{formatRupiah(totalDebit)}</div>
         </div>
         <div className="card-surface p-5 space-y-1">
-          <div className="text-xs text-slate-400">Total kredit</div>
+          <div className="text-xs text-[#011E60]/50">Total kredit</div>
           <div className="text-xl font-bold text-[#1E7A4C]">{formatRupiah(totalKredit)}</div>
         </div>
-        <div className="rounded-2xl bg-[#0066FF] text-white p-5 space-y-1">
-          <div className="text-xs text-blue-100">Saldo deposit</div>
+        <div className="rounded-2xl bg-[#011E60] text-white p-5 space-y-1">
+          <div className="text-xs text-[#F2F1EF]/70">Saldo deposit</div>
           <div className="text-xl font-bold">{formatRupiah(sandbox.depositBalance)}</div>
         </div>
       </div>
@@ -197,8 +197,8 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
               onClick={() => setLedgerFilter(tab.id)}
               className={`h-10 px-4 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
                 ledgerFilter === tab.id
-                  ? 'bg-[#0066FF] text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#011E60] text-white'
+                  : 'bg-[#F2F1EF] text-[#011E60]/70 hover:bg-[#011E60]/10'
               }`}
             >
               {tab.label}
@@ -208,7 +208,7 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
 
         {filteredLedger.length === 0 ? (
           <div className="py-6 text-center space-y-3">
-            <p className="text-sm text-slate-400">Belum ada mutasi pada kategori ini.</p>
+            <p className="text-sm text-[#011E60]/50">Belum ada mutasi pada kategori ini.</p>
             <button type="button" onClick={() => setLedgerFilter('ALL')} className="btn-secondary">
               Tampilkan semua
             </button>
@@ -217,7 +217,7 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/50">
                   <th className="py-3 pr-4">Tanggal</th>
                   <th className="py-3 px-3">Referensi</th>
                   <th className="py-3 px-3">KAP-KJS</th>
@@ -227,15 +227,15 @@ export const PortalSayaPage: React.FC<PortalSayaPageProps> = ({ subView }) => {
                   <th className="py-3 pl-3 text-right">Kredit</th>
                 </tr>
               </thead>
-              <tbody className="text-sm divide-y divide-slate-100">
+              <tbody className="text-sm divide-y divide-[#011E60]/8">
                 {filteredLedger.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4 text-slate-500 whitespace-nowrap">{entry.tanggal}</td>
-                    <td className="py-3 px-3 font-mono text-xs text-slate-900">{entry.referensi}</td>
-                    <td className="py-3 px-3 text-slate-500">{entry.kapKjs}</td>
-                    <td className="py-3 px-3 text-slate-500">{entry.masaPajak}</td>
-                    <td className="py-3 px-3 text-slate-900">{entry.deskripsi}</td>
-                    <td className="py-3 px-3 text-right font-medium text-slate-900">
+                  <tr key={entry.id} className="hover:bg-[#F2F1EF]/50">
+                    <td className="py-3 pr-4 text-[#011E60]/60 whitespace-nowrap">{entry.tanggal}</td>
+                    <td className="py-3 px-3 font-mono text-xs text-[#011E60]">{entry.referensi}</td>
+                    <td className="py-3 px-3 text-[#011E60]/60">{entry.kapKjs}</td>
+                    <td className="py-3 px-3 text-[#011E60]/60">{entry.masaPajak}</td>
+                    <td className="py-3 px-3 text-[#011E60]">{entry.deskripsi}</td>
+                    <td className="py-3 px-3 text-right font-medium text-[#011E60]">
                       {entry.debit > 0 ? formatRupiah(entry.debit) : '-'}
                     </td>
                     <td className="py-3 pl-3 text-right font-medium text-[#1E7A4C]">

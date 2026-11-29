@@ -3,15 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --bg: #F8FAFC;
-  --navy: #0F172A;
-  --paper: #FFFFFF;
-  --accent: #0066FF;
+  --bg: #F2F1EF;
+  --navy: #011E60;
+  --paper: #F2F1EF;
+  --periwinkle: #6A7FC0;
+  --accent: #F7B700;
 
-  --text: #0F172A;
-  --text-muted: #64748B;
-  --line: #E2E8F0;
-  --fill: #F1F5F9;
+  --text: #011E60;
+  --text-muted: rgba(1, 30, 96, 0.65);
+  --line: rgba(1, 30, 96, 0.12);
+  --fill: rgba(1, 30, 96, 0.06);
 
   --danger: #B3261E;
   --success: #1E7A4C;
@@ -26,30 +27,30 @@
 
   body {
     min-height: 100vh;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #F2F1EF;
+    color: #011E60;
   }
 }
 
 @layer components {
   .card-surface {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)];
+    @apply bg-white rounded-2xl border border-[#011E60]/10 shadow-[0_2px_12px_rgba(1,30,96,0.04)];
   }
 
   .tile-surface {
-    @apply bg-slate-50/70 rounded-xl border border-slate-200/80;
+    @apply bg-[#F2F1EF]/75 rounded-xl border border-[#011E60]/10;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center h-11 px-5 rounded-xl bg-[#0066FF] hover:bg-[#0052CC] text-white text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center h-11 px-5 rounded-xl bg-[#011E60] hover:bg-[#0A2B7A] text-[#F2F1EF] text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7B700] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center h-11 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center h-11 px-4 rounded-xl bg-white hover:bg-[#F2F1EF] border border-[#011E60]/15 text-[#011E60] text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7B700] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .input-field {
-    @apply w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 transition-colors disabled:opacity-60;
+    @apply w-full h-11 px-3.5 rounded-xl bg-[#F2F1EF]/65 border border-[#011E60]/15 text-sm text-[#011E60] placeholder:text-[#011E60]/45 focus:outline-none focus:bg-white focus:border-[#6A7FC0] focus:ring-2 focus:ring-[#6A7FC0]/25 transition-colors disabled:opacity-60;
   }
 }
 

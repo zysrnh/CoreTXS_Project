@@ -35,31 +35,31 @@ export const Header: React.FC<HeaderProps> = ({
     : '';
 
   return (
-    <header className="bg-white border-b border-slate-200 no-print">
+    <header className="bg-white border-b border-[#011E60]/10 no-print">
       <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 truncate">{pageTitle}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#011E60] truncate">{pageTitle}</h1>
           {sandbox && (
-            <p className="text-xs text-slate-500 truncate mt-0.5">{sandbox.caseTitle}</p>
+            <p className="text-xs text-[#011E60]/60 truncate mt-0.5">{sandbox.caseTitle}</p>
           )}
         </div>
 
         <div className="flex items-center gap-3 max-w-full">
           <span
             aria-hidden="true"
-            className="w-9 h-9 rounded-full bg-[#0066FF] text-white text-sm font-semibold inline-flex items-center justify-center shrink-0"
+            className="w-9 h-9 rounded-full bg-[#011E60] text-[#F2F1EF] text-sm font-semibold inline-flex items-center justify-center shrink-0"
           >
             {getInitial(student.nama)}
           </span>
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-slate-900 truncate">{student.nama}</div>
-            <div className="text-xs text-slate-500">{student.nim}</div>
+            <div className="text-sm font-semibold text-[#011E60] truncate">{student.nama}</div>
+            <div className="text-xs text-[#011E60]/60">{student.nim}</div>
           </div>
         </div>
       </div>
 
       {showSandboxActions && sandbox && (
-        <div className="px-4 sm:px-6 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 border-t border-[#011E60]/10 bg-[#F2F1EF]/60 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

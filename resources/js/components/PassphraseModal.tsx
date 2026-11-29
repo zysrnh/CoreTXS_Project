@@ -45,21 +45,21 @@ export const PassphraseModal: React.FC<PassphraseModalProps> = ({
     >
       <div className="card-surface w-full max-w-[400px] p-6 space-y-5">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="passphrase-modal-title" className="text-lg font-bold text-slate-900">
+          <h2 id="passphrase-modal-title" className="text-lg font-bold text-[#011E60]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="inline-flex items-center justify-center w-9 h-9 -mt-1 -mr-1 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 -mt-1 -mr-1 rounded-xl text-[#011E60]/60 hover:bg-[#F2F1EF] cursor-pointer"
           >
             <X size={20} strokeWidth={1.75} />
           </button>
         </div>
 
         <form onSubmit={handleConfirm} className="space-y-4">
-          {description && <p className="text-sm text-slate-500">{description}</p>}
+          {description && <p className="text-sm text-[#011E60]/60">{description}</p>}
 
           <div>
             <input

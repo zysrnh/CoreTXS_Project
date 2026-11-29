@@ -29,9 +29,9 @@ export const PaymentPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 rounded-2xl bg-[#0066FF] text-white p-6 flex flex-col justify-between gap-6 shadow-[0_12px_32px_rgba(0,102,255,0.2)]">
+        <div className="lg:col-span-5 rounded-2xl bg-[#011E60] text-white p-6 flex flex-col justify-between gap-6 shadow-[0_12px_32px_rgba(1,30,96,0.16)]">
           <div className="space-y-1">
-            <div className="text-xs text-blue-100">Saldo deposit (411618-100)</div>
+            <div className="text-xs text-[#F2F1EF]/70">Saldo deposit (411618-100)</div>
             <div className="text-2xl font-bold">{formatRupiah(sandbox.depositBalance)}</div>
           </div>
 
@@ -62,7 +62,7 @@ export const PaymentPage: React.FC = () => {
         <form onSubmit={handleCreateBilling} className="lg:col-span-7 card-surface p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="pay-kap" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="pay-kap" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                 Kode akun pajak
               </label>
               <select
@@ -80,7 +80,7 @@ export const PaymentPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="pay-masa" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="pay-masa" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                 Masa pajak
               </label>
               <input
@@ -94,7 +94,7 @@ export const PaymentPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="pay-nominal" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="pay-nominal" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                 Nominal setoran
               </label>
               <input
@@ -119,14 +119,14 @@ export const PaymentPage: React.FC = () => {
       </div>
 
       <div className="card-surface p-6 space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">Daftar billing</h2>
+        <h2 className="text-lg font-bold text-[#011E60]">Daftar billing</h2>
         {sandbox.billings.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">Belum ada kode billing.</p>
+          <p className="py-6 text-center text-sm text-[#011E60]/50">Belum ada kode billing.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-400">
+                <tr className="border-b border-[#011E60]/12 text-xs font-semibold text-[#011E60]/50">
                   <th className="py-3 pr-4">Kode billing</th>
                   <th className="py-3 px-3">KAP-KJS</th>
                   <th className="py-3 px-3">Jatuh tempo</th>
@@ -135,20 +135,20 @@ export const PaymentPage: React.FC = () => {
                   <th className="py-3 pl-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="text-sm divide-y divide-slate-100">
+              <tbody className="text-sm divide-y divide-[#011E60]/8">
                 {sandbox.billings.map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                  <tr key={b.id} className="hover:bg-[#F2F1EF]/50">
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#011E60] whitespace-nowrap">
                       {b.kodeBilling}
                     </td>
                     <td className="py-3 px-3">
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-semibold text-[#011E60]">
                         {b.kap}-{b.kjs}
                       </div>
-                      <div className="text-xs text-slate-400">{b.uraianKap}</div>
+                      <div className="text-xs text-[#011E60]/50">{b.uraianKap}</div>
                     </td>
-                    <td className="py-3 px-3 text-slate-500 whitespace-nowrap">{b.jatuhTempo}</td>
-                    <td className="py-3 px-3 text-right font-semibold text-slate-900">
+                    <td className="py-3 px-3 text-[#011E60]/60 whitespace-nowrap">{b.jatuhTempo}</td>
+                    <td className="py-3 px-3 text-right font-semibold text-[#011E60]">
                       {formatRupiah(b.nominal)}
                     </td>
                     <td className="py-3 px-3">
@@ -158,7 +158,7 @@ export const PaymentPage: React.FC = () => {
                             Lunas
                           </span>
                           {b.ntpn && (
-                            <div className="font-mono text-xs text-slate-400 mt-0.5">{b.ntpn}</div>
+                            <div className="font-mono text-xs text-[#011E60]/50 mt-0.5">{b.ntpn}</div>
                           )}
                         </div>
                       ) : (
@@ -177,7 +177,7 @@ export const PaymentPage: React.FC = () => {
                           Bayar
                         </button>
                       ) : (
-                        <span className="text-xs text-slate-400">Selesai</span>
+                        <span className="text-xs text-[#011E60]/50">Selesai</span>
                       )}
                     </td>
                   </tr>

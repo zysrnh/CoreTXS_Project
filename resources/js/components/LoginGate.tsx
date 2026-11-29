@@ -33,11 +33,11 @@ export const LoginGate: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#FCFCFD] text-slate-900 flex flex-col items-center justify-between px-4 py-8 overflow-hidden select-none">
-      {/* Subtle Decorative Background Shapes */}
+    <div className="relative min-h-screen bg-[#F2F1EF] text-[#011E60] flex flex-col items-center justify-between px-4 py-8 overflow-hidden select-none">
+      {/* Subtle Decorative Background Shapes (Azul Brant) */}
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 text-slate-100"
+        className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 text-[#6A7FC0]/15"
         viewBox="0 0 200 200"
         fill="currentColor"
       >
@@ -50,21 +50,22 @@ export const LoginGate: React.FC = () => {
         viewBox="0 0 120 120"
         fill="none"
       >
-        <circle cx="60" cy="60" r="24" fill="#E2E8F0" />
+        <circle cx="60" cy="60" r="24" fill="#6A7FC0" fillOpacity="0.22" />
         <ellipse
           cx="60"
           cy="60"
           rx="48"
           ry="14"
           transform="rotate(-18 60 60)"
-          stroke="#3B82F6"
+          stroke="#011E60"
+          strokeOpacity="0.35"
           strokeWidth="3.5"
         />
       </svg>
 
       <svg
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute bottom-14 left-24 w-16 h-16 text-slate-100"
+        className="pointer-events-none hidden sm:block absolute bottom-14 left-24 w-16 h-16 text-[#6A7FC0]/15"
         viewBox="0 0 100 100"
         fill="currentColor"
       >
@@ -73,7 +74,7 @@ export const LoginGate: React.FC = () => {
 
       <svg
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute right-14 top-1/3 w-12 h-12 text-[#76D617]"
+        className="pointer-events-none hidden sm:block absolute right-14 top-1/3 w-10 h-10 text-[#F7B700]"
         viewBox="0 0 100 100"
         fill="currentColor"
       >
@@ -82,31 +83,7 @@ export const LoginGate: React.FC = () => {
 
       <svg
         aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute right-8 bottom-1/3 w-32 h-32"
-        viewBox="0 0 140 140"
-        fill="none"
-      >
-        <path
-          d="M25 45 L88 92 C98 100 112 96 116 84 C120 70 106 58 92 64 C78 70 82 90 96 98"
-          stroke="#E2E8F0"
-          strokeWidth="18"
-          strokeLinecap="round"
-        />
-        <polygon points="18,40 31,42 23,52" fill="#0F172A" />
-        <rect
-          x="104"
-          y="96"
-          width="16"
-          height="14"
-          rx="3"
-          transform="rotate(28 104 96)"
-          fill="#F472B6"
-        />
-      </svg>
-
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute -bottom-10 right-16 w-40 h-40 text-slate-100"
+        className="pointer-events-none hidden sm:block absolute -bottom-10 right-16 w-40 h-40 text-[#6A7FC0]/15"
         viewBox="0 0 100 100"
         fill="currentColor"
       >
@@ -115,26 +92,26 @@ export const LoginGate: React.FC = () => {
 
       {/* Top Brand */}
       <div className="relative z-10 pt-2 flex items-center gap-2.5">
-        <span className="w-6 h-6 rounded-full bg-[#0066FF] inline-flex items-center justify-center">
+        <span className="w-6 h-6 rounded-full bg-[#011E60] inline-flex items-center justify-center">
           <span className="w-2.5 h-2.5 rounded-full bg-[#F7B700]" />
         </span>
-        <span className="text-lg font-bold tracking-tight text-slate-900">
+        <span className="text-lg font-bold tracking-tight text-[#011E60]">
           Coretax Simulator
         </span>
       </div>
 
       {/* Centered White Login Card */}
       <div className="relative z-10 w-full max-w-[400px] my-6">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_16px_48px_rgba(15,23,42,0.08)] p-8 sm:p-9 select-text">
-          <h1 className="text-2xl font-bold text-slate-900 text-center">Masuk</h1>
-          <p className="mt-1.5 text-sm text-slate-500 text-center">
+        <div className="bg-white rounded-2xl border border-[#011E60]/10 shadow-[0_16px_48px_rgba(1,30,96,0.08)] p-8 sm:p-9 select-text">
+          <h1 className="text-2xl font-bold text-[#011E60] text-center">Masuk</h1>
+          <p className="mt-1.5 text-sm text-[#011E60]/65 text-center">
             Gunakan akun Google atau email fellow terdaftar.
           </p>
 
-          {/* Option 1: Pure Google Login (Whitelist NIM in DB) */}
+          {/* Option 1: Pure Google Login */}
           <a
             href="/auth/google/redirect"
-            className="mt-6 w-full h-11 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF]"
+            className="mt-6 w-full h-11 rounded-xl bg-white hover:bg-[#F2F1EF] border border-[#011E60]/15 text-[#011E60] text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7B700]"
           >
             <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -158,15 +135,15 @@ export const LoginGate: React.FC = () => {
           </a>
 
           <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs text-slate-400">atau</span>
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-[#011E60]/12" />
+            <span className="text-xs text-[#011E60]/50">atau</span>
+            <div className="h-px flex-1 bg-[#011E60]/12" />
           </div>
 
           {/* Option 2: Email Fellow + Password */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label htmlFor="email-input" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="email-input" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                 Email fellow
               </label>
               <input
@@ -179,12 +156,12 @@ export const LoginGate: React.FC = () => {
                 }}
                 placeholder="250414010@fellow.lpkia.ac.id"
                 required
-                className="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 transition-colors"
+                className="input-field"
               />
             </div>
 
             <div>
-              <label htmlFor="password-input" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="password-input" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                 Password
               </label>
               <div className="relative">
@@ -198,13 +175,13 @@ export const LoginGate: React.FC = () => {
                   }}
                   placeholder="Masukkan password"
                   required
-                  className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/20 transition-colors"
+                  className="input-field pr-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center text-[#011E60]/50 hover:text-[#011E60] cursor-pointer"
                 >
                   {showPassword ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                 </button>
@@ -217,11 +194,7 @@ export const LoginGate: React.FC = () => {
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full h-11 rounded-xl bg-[#0066FF] hover:bg-[#0052CC] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-50"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? 'Memproses...' : 'Masuk'}
             </button>
           </form>
@@ -229,7 +202,7 @@ export const LoginGate: React.FC = () => {
       </div>
 
       {/* Minimal Footer */}
-      <footer className="relative z-10 pb-2 text-xs text-slate-400 text-center">
+      <footer className="relative z-10 pb-2 text-xs text-[#011E60]/50 text-center">
         Coretax DJP Academic Simulator
       </footer>
     </div>

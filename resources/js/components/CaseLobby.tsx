@@ -41,33 +41,36 @@ export const CaseLobby: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* User Profile & Overview Row */}
+      {/* User Profile & Selected Case Feature Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 card-surface p-6 space-y-4">
-          <div className="text-xs font-semibold text-slate-400">Profil pengguna</div>
+          <div className="text-xs font-semibold text-[#6A7FC0]">Profil pengguna</div>
           <div>
-            <div className="text-lg font-bold text-slate-900">{student.nama}</div>
-            <div className="text-sm text-slate-500 mt-0.5">
+            <div className="text-lg font-bold text-[#011E60]">{student.nama}</div>
+            <div className="text-sm text-[#011E60]/65 mt-0.5">
               {student.email ?? `${student.nim.toLowerCase()}@fellow.lpkia.ac.id`}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-sm">
+          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#011E60]/10 text-sm">
             <div>
-              <div className="text-xs text-slate-400">NIM</div>
-              <div className="font-semibold text-slate-900">{student.nim}</div>
+              <div className="text-xs text-[#011E60]/55">NIM</div>
+              <div className="font-semibold text-[#011E60]">{student.nim}</div>
             </div>
             <div>
-              <div className="text-xs text-slate-400">Kelas</div>
-              <div className="font-semibold text-slate-900">{student.kelas}</div>
+              <div className="text-xs text-[#011E60]/55">Kelas</div>
+              <div className="font-semibold text-[#011E60]">{student.kelas}</div>
             </div>
           </div>
         </div>
 
-        {/* Selected Case Feature Card */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#0066FF] text-white p-6 flex flex-col justify-between gap-4 shadow-[0_12px_32px_rgba(0,102,255,0.22)]">
+        {/* Selected Case Feature Card (Azul Brant Navy) */}
+        <div className="lg:col-span-7 rounded-2xl bg-[#011E60] text-[#F2F1EF] p-6 flex flex-col justify-between gap-4 shadow-[0_12px_32px_rgba(1,30,96,0.16)]">
           <div>
-            <div className="text-xs font-medium text-blue-100">Studi kasus siap dikerjakan</div>
-            <div className="text-xl font-bold mt-1">
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#F2F1EF]/70">
+              <span className="w-2 h-2 rounded-full bg-[#F7B700]" />
+              Studi kasus siap dikerjakan
+            </div>
+            <div className="text-xl font-bold mt-1.5">
               {activeTab === 'preset'
                 ? selectedPreset?.judul ?? 'Pilih studi kasus'
                 : judul || 'Studi kasus custom'}
@@ -77,7 +80,7 @@ export const CaseLobby: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-wrap gap-6">
               <div>
-                <div className="text-xs text-blue-100">Status</div>
+                <div className="text-xs text-[#F2F1EF]/65">Status</div>
                 <div className="text-lg font-bold mt-0.5">
                   {activeTab === 'preset'
                     ? selectedPreset
@@ -87,7 +90,7 @@ export const CaseLobby: React.FC = () => {
                 </div>
               </div>
               <div>
-                <div className="text-xs text-blue-100">Deposit awal</div>
+                <div className="text-xs text-[#F2F1EF]/65">Deposit awal</div>
                 <div className="text-lg font-bold mt-0.5">
                   {activeTab === 'preset'
                     ? selectedPreset
@@ -103,7 +106,7 @@ export const CaseLobby: React.FC = () => {
                 type="button"
                 disabled={!selectedPreset}
                 onClick={() => selectedPreset && startPresetCase(selectedPreset)}
-                className="h-11 px-6 rounded-xl bg-white hover:bg-blue-50 text-[#0066FF] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="h-11 px-6 rounded-xl bg-[#F2F1EF] hover:bg-white text-[#011E60] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 Mulai simulasi
               </button>
@@ -115,14 +118,14 @@ export const CaseLobby: React.FC = () => {
       {/* Case List Card */}
       <div className="card-surface p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-lg font-bold text-slate-900">Daftar studi kasus ({cases.length})</h2>
+          <h2 className="text-lg font-bold text-[#011E60]">Daftar studi kasus ({cases.length})</h2>
 
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 text-xs font-semibold">
+          <div className="inline-flex p-1 rounded-xl bg-[#F2F1EF] text-xs font-semibold">
             <button
               type="button"
               onClick={() => setActiveTab('preset')}
               className={`px-4 h-9 rounded-lg transition-colors cursor-pointer ${
-                activeTab === 'preset' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                activeTab === 'preset' ? 'bg-white text-[#011E60] shadow-sm' : 'text-[#011E60]/60'
               }`}
             >
               Dari dosen
@@ -131,7 +134,7 @@ export const CaseLobby: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('custom')}
               className={`px-4 h-9 rounded-lg transition-colors cursor-pointer ${
-                activeTab === 'custom' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                activeTab === 'custom' ? 'bg-white text-[#011E60] shadow-sm' : 'text-[#011E60]/60'
               }`}
             >
               Buat custom
@@ -141,7 +144,7 @@ export const CaseLobby: React.FC = () => {
 
         {activeTab === 'preset' ? (
           cases.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">
+            <p className="py-8 text-center text-sm text-[#011E60]/50">
               Belum ada studi kasus aktif dari dosen.
             </p>
           ) : (
@@ -155,41 +158,41 @@ export const CaseLobby: React.FC = () => {
                     onClick={() => setSelectedPresetId(preset.id)}
                     className={`text-left p-5 rounded-xl border transition-colors flex flex-col justify-between gap-4 cursor-pointer ${
                       selected
-                        ? 'bg-blue-50/40 border-[#0066FF] ring-2 ring-[#0066FF]/15'
-                        : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
+                        ? 'bg-[#6A7FC0]/12 border-[#011E60] ring-2 ring-[#F7B700]/70'
+                        : 'bg-[#F2F1EF]/65 border-[#011E60]/10 hover:border-[#6A7FC0]'
                     }`}
                   >
                     <div className="space-y-2">
-                      <div className="text-base font-bold text-slate-900 leading-snug">
+                      <div className="text-base font-bold text-[#011E60] leading-snug">
                         {preset.judul}
                       </div>
-                      <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed">
+                      <p className="text-xs text-[#011E60]/65 line-clamp-3 leading-relaxed">
                         {preset.deskripsi}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200/80 space-y-2 text-xs">
+                    <div className="pt-3 border-t border-[#011E60]/10 space-y-2 text-xs">
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-400">WP OP</span>
-                        <span className="font-semibold text-slate-900 text-right">
+                        <span className="text-[#011E60]/55">WP OP</span>
+                        <span className="font-semibold text-[#011E60] text-right">
                           {preset.profile.namaOp}
                         </span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-400">WP Badan</span>
-                        <span className="font-semibold text-slate-900 text-right">
+                        <span className="text-[#011E60]/55">WP Badan</span>
+                        <span className="font-semibold text-[#011E60] text-right">
                           {preset.profile.namaBadan}
                         </span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-400">Status</span>
-                        <span className="font-semibold text-slate-900 text-right">
+                        <span className="text-[#011E60]/55">Status</span>
+                        <span className="font-semibold text-[#011E60] text-right">
                           {preset.profile.ptkpStatus}, {preset.profile.isPkp ? 'PKP' : 'Non-PKP'}
                         </span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-400">Deposit</span>
-                        <span className="font-semibold text-slate-900 text-right">
+                        <span className="text-[#011E60]/55">Deposit</span>
+                        <span className="font-semibold text-[#011E60] text-right">
                           {formatRupiah(preset.initialDeposit)}
                         </span>
                       </div>
@@ -204,7 +207,7 @@ export const CaseLobby: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-3.5">
                 <div>
-                  <label htmlFor="case-title" className="block text-xs font-medium text-slate-500 mb-1">
+                  <label htmlFor="case-title" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                     Judul studi kasus
                   </label>
                   <input
@@ -217,7 +220,7 @@ export const CaseLobby: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="case-op-name" className="block text-xs font-medium text-slate-500 mb-1">
+                  <label htmlFor="case-op-name" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                     Nama WP orang pribadi
                   </label>
                   <input
@@ -231,7 +234,7 @@ export const CaseLobby: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label htmlFor="case-op-npwp" className="block text-xs font-medium text-slate-500 mb-1">
+                    <label htmlFor="case-op-npwp" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                       NPWP 16 digit OP
                     </label>
                     <input
@@ -244,7 +247,7 @@ export const CaseLobby: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label htmlFor="case-ptkp" className="block text-xs font-medium text-slate-500 mb-1">
+                    <label htmlFor="case-ptkp" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                       Status PTKP
                     </label>
                     <select
@@ -265,7 +268,7 @@ export const CaseLobby: React.FC = () => {
 
               <div className="space-y-3.5">
                 <div>
-                  <label htmlFor="case-badan-name" className="block text-xs font-medium text-slate-500 mb-1">
+                  <label htmlFor="case-badan-name" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                     Nama perusahaan
                   </label>
                   <input
@@ -279,7 +282,7 @@ export const CaseLobby: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label htmlFor="case-badan-npwp" className="block text-xs font-medium text-slate-500 mb-1">
+                    <label htmlFor="case-badan-npwp" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                       NPWP 16 digit badan
                     </label>
                     <input
@@ -292,7 +295,7 @@ export const CaseLobby: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label htmlFor="case-deposit" className="block text-xs font-medium text-slate-500 mb-1">
+                    <label htmlFor="case-deposit" className="block text-xs font-medium text-[#011E60]/70 mb-1">
                       Saldo awal deposit
                     </label>
                     <input
@@ -307,14 +310,14 @@ export const CaseLobby: React.FC = () => {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <label className="flex items-center gap-3 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <label className="flex items-center gap-3 h-11 px-3.5 rounded-xl bg-[#F2F1EF]/65 border border-[#011E60]/15 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isPkp}
                       onChange={(e) => setIsPkp(e.target.checked)}
-                      className="w-4 h-4 accent-[#0066FF]"
+                      className="w-4 h-4 accent-[#011E60]"
                     />
-                    <span className="text-sm text-slate-900">PKP aktif</span>
+                    <span className="text-sm text-[#011E60]">PKP aktif</span>
                   </label>
                   <select
                     aria-label="Peran awal"
@@ -329,7 +332,7 @@ export const CaseLobby: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t border-slate-100">
+            <div className="flex justify-end pt-3 border-t border-[#011E60]/10">
               <button type="submit" className="btn-primary w-full sm:w-auto">
                 Mulai simulasi
               </button>

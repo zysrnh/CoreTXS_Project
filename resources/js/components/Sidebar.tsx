@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
+  ChevronDown,
+  ChevronRight,
   CreditCard,
   FileCheck2,
   FileText,
@@ -32,12 +34,15 @@ interface SidebarProps {
 }
 
 interface MenuItem {
-  id: NavPageId;
+  id: RailRouteId;
   label: string;
   icon: LucideIcon;
+  dosenOnly?: boolean;
 }
 
-const SIMULATOR_MENU: MenuItem[] = [
+const UNIFIED_MENU: MenuItem[] = [
+  { id: 'dosen', label: 'Monitoring & Kasus', icon: Users, dosenOnly: true },
+  { id: 'studi-kasus', label: 'Studi kasus', icon: FolderKanban },
   { id: 'dashboard', label: 'Beranda', icon: Home },
   { id: 'portal-profil', label: 'Profil pajak', icon: User },
   { id: 'portal-ledger', label: 'Buku besar', icon: BookOpen },
@@ -60,6 +65,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [casesExpanded, setCasesExpanded] = useState(true);
+
+  const visibleMenu = UNIFIED_MENU.filter((item) => !item.dosenOnly || isDosen);
 
   const handleRoute = (route: RailRouteId) => {
     onSelectRoute(route);
@@ -72,16 +80,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 no-print">
+    <aside className="w-full lg:w-64 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-[#011E60]/10 no-print">
       <div className="p-4 lg:sticky lg:top-0 lg:min-h-screen flex flex-col justify-between gap-4">
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Brand */}
-          <div className="flex items-center justify-between gap-2 px-2">
+          <div className="flex items-center justify-between gap-2 px-2 py-1">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#0066FF] inline-flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#011E60] inline-flex items-center justify-center shrink-0">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#F7B700]" />
               </span>
-              <span className="text-base font-bold tracking-tight text-slate-900">
+              <span className="text-base font-bold tracking-tight text-[#011E60]">
                 Coretax Simulator
               </span>
             </div>
@@ -90,106 +98,102 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#011E60] hover:bg-[#F2F1EF] cursor-pointer"
             >
               {mobileOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
             </button>
           </div>
 
-          <div className={`${mobileOpen ? 'block' : 'hidden'} lg:block space-y-5`}>
-            {/* Dosen Panel Link */}
-            {isDosen && (
-              <div className="space-y-1">
-                <div className="px-2.5 text-xs font-semibold text-slate-400">Dosen</div>
-                <button
-                  type="button"
-                  onClick={() => handleRoute('dosen')}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
-                    activeRoute === 'dosen'
-                      ? 'bg-[#0066FF] text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Users size={18} strokeWidth={1.75} />
-                  <span>Monitoring & Kasus</span>
-                </button>
-              </div>
-            )}
+          {/* Unified Menu */}
+          <nav
+            aria-label="Menu utama"
+            className={`${mobileOpen ? 'block' : 'hidden'} lg:block space-y-1`}
+          >
+            {visibleMenu.map((item) => {
+              const Icon = item.icon;
+              const isCaseRoot = item.id === 'studi-kasus';
+              const active = activeRoute === item.id;
 
-            {/* Studi Kasus dari Dosen */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between px-2.5">
-                <span className="text-xs font-semibold text-slate-400">Studi kasus</span>
-                <button
-                  type="button"
-                  onClick={() => handleRoute('studi-kasus')}
-                  className={`text-xs font-medium cursor-pointer ${
-                    activeRoute === 'studi-kasus'
-                      ? 'text-[#0066FF]'
-                      : 'text-slate-400 hover:text-slate-700'
-                  }`}
-                >
-                  Semua
-                </button>
-              </div>
-
-              <div className="space-y-1">
-                {cases.map((preset) => {
-                  const isActiveCase = hasSandbox && activeCaseId === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => handleCaseClick(preset)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition-colors cursor-pointer ${
-                        isActiveCase
-                          ? 'bg-[#0066FF]/10 text-[#0066FF] font-semibold'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
-                      }`}
-                    >
-                      <FolderKanban size={16} strokeWidth={1.75} className="shrink-0" />
-                      <span className="truncate">{preset.judul}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Simulator Modules */}
-            <div className="space-y-1 pt-2 border-t border-slate-100">
-              <div className="px-2.5 text-xs font-semibold text-slate-400">Menu simulator</div>
-              {SIMULATOR_MENU.map((item) => {
-                const Icon = item.icon;
-                const active = hasSandbox && activeRoute === item.id;
+              if (isCaseRoot) {
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    disabled={!hasSandbox}
-                    onClick={() => handleRoute(item.id)}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors ${
-                      !hasSandbox
-                        ? 'text-slate-300 cursor-not-allowed'
-                        : active
-                        ? 'bg-[#0066FF] text-white font-semibold cursor-pointer'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium cursor-pointer'
-                    }`}
-                  >
-                    <Icon size={17} strokeWidth={1.75} className="shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </button>
+                  <div key={item.id} className="space-y-1">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleRoute('studi-kasus')}
+                        className={`flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#011E60] text-[#F2F1EF]'
+                            : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60]'
+                        }`}
+                      >
+                        <Icon size={17} strokeWidth={1.75} className="shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCasesExpanded((v) => !v)}
+                        aria-label="Tampilkan daftar studi kasus"
+                        className="w-8 h-9 inline-flex items-center justify-center rounded-lg text-[#011E60]/55 hover:bg-[#F2F1EF] hover:text-[#011E60] cursor-pointer"
+                      >
+                        {casesExpanded ? (
+                          <ChevronDown size={15} strokeWidth={1.75} />
+                        ) : (
+                          <ChevronRight size={15} strokeWidth={1.75} />
+                        )}
+                      </button>
+                    </div>
+
+                    {casesExpanded && cases.length > 0 && (
+                      <div className="ml-4 pl-3 border-l border-[#011E60]/12 space-y-1">
+                        {cases.map((preset) => {
+                          const isActiveCase = hasSandbox && activeCaseId === preset.id;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              onClick={() => handleCaseClick(preset)}
+                              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer truncate block ${
+                                isActiveCase
+                                  ? 'bg-[#6A7FC0]/20 text-[#011E60] font-semibold'
+                                  : 'text-[#011E60]/65 hover:bg-[#F2F1EF] hover:text-[#011E60]'
+                              }`}
+                            >
+                              {preset.judul}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
-              })}
-            </div>
-          </div>
+              }
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleRoute(item.id)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#011E60] text-[#F2F1EF]'
+                      : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60]'
+                  }`}
+                >
+                  <Icon size={17} strokeWidth={1.75} className="shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
         {/* Logout */}
-        <div className={`${mobileOpen ? 'block' : 'hidden'} lg:block pt-3 border-t border-slate-100`}>
+        <div className={`${mobileOpen ? 'block' : 'hidden'} lg:block pt-3 border-t border-[#011E60]/10`}>
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-[#B3261E] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[#011E60]/70 hover:bg-red-50 hover:text-[#B3261E] transition-colors cursor-pointer"
           >
             <LogOut size={17} strokeWidth={1.75} />
             <span>Keluar</span>

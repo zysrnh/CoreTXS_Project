@@ -66,7 +66,7 @@ export const SptPage: React.FC<SptPageProps> = ({
       <form onSubmit={handleCreateDraft} className="card-surface p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="spt-jenis" className="block text-xs font-medium text-slate-500 mb-1">
+            <label htmlFor="spt-jenis" className="block text-xs font-medium text-[#011E60]/60 mb-1">
               Jenis SPT
             </label>
             <select
@@ -82,7 +82,7 @@ export const SptPage: React.FC<SptPageProps> = ({
           </div>
 
           <div>
-            <label htmlFor="spt-masa" className="block text-xs font-medium text-slate-500 mb-1">
+            <label htmlFor="spt-masa" className="block text-xs font-medium text-[#011E60]/60 mb-1">
               Masa pajak
             </label>
             <input
@@ -97,7 +97,7 @@ export const SptPage: React.FC<SptPageProps> = ({
 
           {jenis === 'PPH_TAHUNAN_OP' ? (
             <div>
-              <label htmlFor="spt-neto" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="spt-neto" className="block text-xs font-medium text-[#011E60]/60 mb-1">
                 Penghasilan neto setahun ({sandbox.profile.ptkpStatus})
               </label>
               <input
@@ -118,10 +118,10 @@ export const SptPage: React.FC<SptPageProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100">
-          <div className="text-sm text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#011E60]/10">
+          <div className="text-sm text-[#011E60]/70">
             Saldo deposit:{' '}
-            <span className="font-bold text-slate-900">{formatRupiah(sandbox.depositBalance)}</span>
+            <span className="font-bold text-[#011E60]">{formatRupiah(sandbox.depositBalance)}</span>
           </div>
 
           {jenis === 'PPH_TAHUNAN_OP' && (
@@ -142,11 +142,11 @@ export const SptPage: React.FC<SptPageProps> = ({
       </form>
 
       <div className="card-surface p-6 space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">Daftar SPT</h2>
+        <h2 className="text-lg font-bold text-[#011E60]">Daftar SPT</h2>
         {sandbox.spts.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">Belum ada konsep SPT.</p>
+          <p className="py-6 text-center text-sm text-[#011E60]/50">Belum ada konsep SPT.</p>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#011E60]/8">
             {sandbox.spts.map((spt) => (
               <div
                 key={spt.id}
@@ -154,14 +154,14 @@ export const SptPage: React.FC<SptPageProps> = ({
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2.5 text-sm">
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-[#011E60]">
                       {formatSptKind(spt.jenis)} ({spt.masaPajak})
                     </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         spt.status === 'DILAPORKAN'
                           ? 'bg-emerald-50 text-[#1E7A4C]'
-                          : 'bg-blue-50 text-[#0066FF]'
+                          : 'bg-[#6A7FC0]/15 text-[#011E60]'
                       }`}
                     >
                       {formatSptStatus(spt.status)}
@@ -169,14 +169,14 @@ export const SptPage: React.FC<SptPageProps> = ({
                   </div>
 
                   {spt.jenis === 'PPN_MASA' && (
-                    <div className="text-xs text-slate-500 flex flex-wrap gap-4">
+                    <div className="text-xs text-[#011E60]/60 flex flex-wrap gap-4">
                       <span>Keluaran: {formatRupiah(spt.pajakKeluaran ?? 0)}</span>
                       <span>Masukan: {formatRupiah(spt.pajakMasukan ?? 0)}</span>
                     </div>
                   )}
 
                   {spt.jenis === 'PPH_TAHUNAN_OP' && (
-                    <div className="text-xs text-slate-500 flex flex-wrap gap-4">
+                    <div className="text-xs text-[#011E60]/60 flex flex-wrap gap-4">
                       <span>Neto: {formatRupiah(spt.penghasilanNeto ?? 0)}</span>
                       <span>PTKP: {formatRupiah(spt.ptkpNominal ?? 0)}</span>
                       <span>PKP: {formatRupiah(spt.pkpNominal ?? 0)}</span>
@@ -194,10 +194,10 @@ export const SptPage: React.FC<SptPageProps> = ({
                         Lebih bayar {formatRupiah(Math.abs(spt.kurangBayar))}
                       </span>
                     ) : (
-                      <span className="text-slate-700">Nihil</span>
+                      <span className="text-[#011E60]/80">Nihil</span>
                     )}
                     {spt.bpeNomor && (
-                      <span className="ml-3 font-mono text-xs text-slate-400">{spt.bpeNomor}</span>
+                      <span className="ml-3 font-mono text-xs text-[#011E60]/50">{spt.bpeNomor}</span>
                     )}
                   </div>
                 </div>

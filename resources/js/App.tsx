@@ -78,9 +78,11 @@ const PortalShell: React.FC = () => {
       setDosenSimulatorMode(true);
       return;
     }
-    if (sandbox) {
-      setActivePage(route);
+    if (!sandbox && cases[0]) {
+      setDosenSimulatorMode(true);
+      startPresetCase(cases[0]);
     }
+    setActivePage(route);
   };
 
   const handleSelectCase = (preset: CaseStudyPreset) => {
@@ -102,7 +104,7 @@ const PortalShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F2F1EF] flex flex-col lg:flex-row">
       <Sidebar
         activeRoute={activeRoute}
         hasSandbox={Boolean(sandbox)}
