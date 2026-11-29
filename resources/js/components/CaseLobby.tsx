@@ -96,37 +96,92 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
             Belum ada studi kasus aktif untuk kelas <strong>{student.kelas}</strong>.
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             {cases.map((preset) => {
               const isRunning = activeSandboxCaseId === preset.id;
               return (
                 <div
                   key={preset.id}
-                  className={`card-surface overflow-hidden border transition-all ${
+                  className={`card-surface overflow-hidden border flex flex-col justify-between transition-all ${
                     isRunning ? 'border-[#011E60] ring-2 ring-[#F7B700]/70' : 'border-[#011E60]/10'
                   }`}
                 >
-                  {/* Header Kasus */}
-                  <div className="px-6 py-5 bg-[#011E60]/[0.03] border-b border-[#011E60]/10 flex flex-wrap items-center justify-between gap-4">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-xl font-bold text-[#011E60]">{preset.judul}</h2>
+                  <div>
+                    {/* Header Kasus */}
+                    <div className="px-5 py-4 bg-[#011E60]/[0.03] border-b border-[#011E60]/10 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-lg font-bold text-[#011E60] leading-snug">
+                          {preset.judul}
+                        </h2>
                         {isRunning && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7B700]/25 text-[#011E60]">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7B700]/25 text-[#011E60] shrink-0">
                             Sedang aktif
                           </span>
                         )}
                       </div>
-                      <div className="text-sm font-medium text-[#6A7FC0]">
+                      <div className="text-xs font-medium text-[#6A7FC0]">
                         {preset.fokusMateri || 'Praktikum Coretax'}
                       </div>
                     </div>
 
+                    {/* Detail Langsung Kelihatan */}
+                    <div className="p-5 space-y-4">
+                      <p className="text-sm text-[#011E60]/85 leading-relaxed">
+                        {preset.deskripsi}
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="p-3.5 rounded-xl bg-[#F2F1EF]/75 space-y-1">
+                          <div className="font-bold text-[#011E60]">Wajib Pajak</div>
+                          <div className="text-[#011E60]/85 font-medium">
+                            {preset.profile.namaBadan}
+                          </div>
+                          <div className="text-[#011E60]/65">
+                            PIC: {preset.profile.namaOp} ({preset.profile.ptkpStatus})
+                          </div>
+                          <div className="text-[#011E60]/65">
+                            Status: {preset.profile.isPkp ? 'PKP Aktif' : 'Non-PKP'}
+                          </div>
+                        </div>
+
+                        <div className="p-3.5 rounded-xl bg-[#F2F1EF]/75 space-y-1">
+                          <div className="font-bold text-[#011E60]">Pengaturan & Bekal</div>
+                          <div className="text-[#011E60]/85">
+                            Mode:{' '}
+                            <strong>
+                              {preset.initialMode === 'BADAN' ? 'WP Badan' : 'Orang Pribadi'}
+                            </strong>{' '}
+                            · Kelas:{' '}
+                            <strong>
+                              {preset.targetClass && preset.targetClass !== 'ALL'
+                                ? preset.targetClass
+                                : 'Semua'}
+                            </strong>
+                          </div>
+                          <div className="text-[#011E60]/85">
+                            Deposit: <strong>{formatRupiah(preset.initialDeposit)}</strong> ·{' '}
+                            {preset.durationLimitMinutes && preset.durationLimitMinutes > 0
+                              ? `${preset.durationLimitMinutes} mnt`
+                              : 'Bebas'}
+                          </div>
+                          <div className="text-[#011E60]/65">
+                            Passphrase:{' '}
+                            <code className="font-semibold text-[#011E60]">
+                              {preset.profile.passphrase}
+                            </code>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer Aksi */}
+                  <div className="px-5 pb-5 pt-1 flex justify-end">
                     {isRunning && onContinueActive ? (
                       <button
                         type="button"
                         onClick={onContinueActive}
-                        className="h-11 px-6 rounded-xl bg-[#F7B700] hover:bg-[#ffd043] text-[#011E60] text-sm font-bold transition-colors cursor-pointer shrink-0"
+                        className="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#F7B700] hover:bg-[#ffd043] text-[#011E60] text-sm font-bold transition-colors cursor-pointer"
                       >
                         Lanjutkan simulasi
                       </button>
@@ -136,66 +191,11 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
                         onClick={() =>
                           onStartPreset ? onStartPreset(preset) : startPresetCase(preset)
                         }
-                        className="btn-primary shrink-0"
+                        className="btn-primary w-full sm:w-auto"
                       >
                         Kerjakan simulasi
                       </button>
                     )}
-                  </div>
-
-                  {/* Detail Langsung Kelihatan */}
-                  <div className="p-6 space-y-5">
-                    <p className="text-base text-[#011E60]/85 leading-relaxed">{preset.deskripsi}</p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                      <div className="p-4 rounded-xl bg-[#F2F1EF]/75 space-y-1.5">
-                        <div className="font-bold text-[#011E60]">WP Orang Pribadi (PIC)</div>
-                        <div className="text-[#011E60]/85">{preset.profile.namaOp}</div>
-                        <div className="text-[#011E60]/65 font-mono text-xs">{preset.profile.npwpOp16}</div>
-                        <div className="text-[#011E60]/65">PTKP: {preset.profile.ptkpStatus}</div>
-                      </div>
-
-                      <div className="p-4 rounded-xl bg-[#F2F1EF]/75 space-y-1.5">
-                        <div className="font-bold text-[#011E60]">WP Badan</div>
-                        <div className="text-[#011E60]/85">{preset.profile.namaBadan}</div>
-                        <div className="text-[#011E60]/65 font-mono text-xs">
-                          {preset.profile.npwpBadan16}
-                        </div>
-                        <div className="text-[#011E60]/65">
-                          Status: {preset.profile.isPkp ? 'PKP Aktif' : 'Non-PKP'}
-                        </div>
-                      </div>
-
-                      <div className="p-4 rounded-xl bg-[#F2F1EF]/75 space-y-1.5">
-                        <div className="font-bold text-[#011E60]">Pengaturan & Bekal</div>
-                        <div className="text-[#011E60]/85">
-                          Mode:{' '}
-                          <strong>
-                            {preset.initialMode === 'BADAN' ? 'WP Badan' : 'Orang Pribadi'}
-                          </strong>{' '}
-                          · Kelas:{' '}
-                          <strong>
-                            {preset.targetClass && preset.targetClass !== 'ALL'
-                              ? preset.targetClass
-                              : 'Semua kelas'}
-                          </strong>
-                        </div>
-                        <div className="text-[#011E60]/85">
-                          Deposit: <strong>{formatRupiah(preset.initialDeposit)}</strong> · Waktu:{' '}
-                          <strong>
-                            {preset.durationLimitMinutes && preset.durationLimitMinutes > 0
-                              ? `${preset.durationLimitMinutes} menit`
-                              : 'Fleksibel'}
-                          </strong>
-                        </div>
-                        <div className="text-[#011E60]/65">
-                          Passphrase:{' '}
-                          <code className="font-semibold text-[#011E60]">
-                            {preset.profile.passphrase}
-                          </code>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               );
