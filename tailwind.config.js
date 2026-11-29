@@ -15,8 +15,9 @@ export default {
         success: 'var(--success)',
       },
       borderRadius: {
-        DEFAULT: 'var(--radius)',
-        sm: 'var(--radius-sm)',
+        panel: 'var(--radius-panel)',
+        tile: 'var(--radius-tile)',
+        pill: 'var(--radius-pill)',
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],

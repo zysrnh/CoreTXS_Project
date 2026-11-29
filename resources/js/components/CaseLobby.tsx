@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useCoretax } from '../context/CoretaxContext';
 import { PtkpStatus, TaxpayerRoleMode } from '../types/coretax';
 import { formatRupiah } from '../utils/taxCalculator';
@@ -9,16 +9,15 @@ interface CaseLobbyProps {
   onOpenDosenView?: () => void;
 }
 
+function getInitial(name: string): string {
+  const trimmed = name.trim();
+  return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+}
+
 export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
   const { student, cases, logoutStudent, startPresetCase, startCustomCase } = useCoretax();
   const [activeTab, setActiveTab] = useState<'preset' | 'custom'>('preset');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(cases[0]?.id ?? '');
-
-  useEffect(() => {
-    if (!cases.some((c) => c.id === selectedPresetId) && cases[0]) {
-      setSelectedPresetId(cases[0].id);
-    }
-  }, [cases, selectedPresetId]);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('');
 
   const [judul, setJudul] = useState('Studi kasus perpajakan');
   const [namaOp, setNamaOp] = useState('Rizky Pratama');
@@ -32,7 +31,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
 
   if (!student) return null;
 
-  const selectedPreset = cases.find((p) => p.id === selectedPresetId) ?? cases[0];
+  const selectedPreset = cases.find((p) => p.id === selectedPresetId) ?? null;
 
   const handleStartCustom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,15 +49,22 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
   };
 
   return (
-    <div className="min-h-screen bg-bg px-4 py-6 md:px-6 md:py-8">
-      <div className="max-w-[1100px] mx-auto space-y-6">
+    <div className="min-h-screen p-4 md:p-8">
+      <div className="max-w-[1200px] mx-auto space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-[28px] font-bold leading-tight text-navy">Studi kasus</h1>
+          <h1 className="text-[32px] font-bold leading-tight text-navy">Studi kasus</h1>
 
-          <div className="glass px-4 py-2 flex flex-wrap items-center gap-4">
-            <span className="text-[15px] text-navy">
-              {student.nama} ({student.nim})
+          <div className="glass-tile !rounded-pill p-2 flex flex-wrap items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="w-8 h-8 rounded-pill bg-navy text-paper text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+            >
+              {getInitial(student.nama)}
             </span>
+            <div className="flex flex-wrap items-baseline gap-2 pr-1">
+              <span className="text-[15px] font-medium text-navy">{student.nama}</span>
+              <span className="text-[13px] text-[var(--text-muted)]">{student.nim}</span>
+            </div>
             {onOpenDosenView && (
               <button type="button" onClick={onOpenDosenView} className="btn-secondary">
                 Monitoring
@@ -71,13 +77,19 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
         </header>
 
         <section className="glass p-6 md:p-8 space-y-6">
-          <div className="flex flex-wrap gap-2 border-b border-[var(--line)] pb-4">
+          <div
+            role="tablist"
+            aria-label="Jenis studi kasus"
+            className="inline-flex items-center p-1 rounded-pill bg-[var(--fill)]"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'preset'}
               onClick={() => setActiveTab('preset')}
-              className={`min-h-[44px] px-4 rounded-sm text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
+              className={`min-h-[44px] px-6 rounded-pill text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                 activeTab === 'preset'
-                  ? 'bg-paper text-navy font-semibold border-b-2 border-accent'
+                  ? 'bg-paper text-navy font-semibold'
                   : 'text-[var(--text-muted)] font-normal'
               }`}
             >
@@ -85,10 +97,12 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'custom'}
               onClick={() => setActiveTab('custom')}
-              className={`min-h-[44px] px-4 rounded-sm text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
+              className={`min-h-[44px] px-6 rounded-pill text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                 activeTab === 'custom'
-                  ? 'bg-paper text-navy font-semibold border-b-2 border-accent'
+                  ? 'bg-paper text-navy font-semibold'
                   : 'text-[var(--text-muted)] font-normal'
               }`}
             >
@@ -98,43 +112,53 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
 
           {activeTab === 'preset' ? (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div
+                role="listbox"
+                aria-label="Daftar studi kasus preset"
+                className="grid grid-cols-1 md:grid-cols-3 gap-4"
+              >
                 {cases.map((preset) => {
-                  const selected = preset.id === selectedPreset?.id;
+                  const selected = preset.id === selectedPresetId;
                   return (
                     <button
                       key={preset.id}
                       type="button"
+                      role="option"
+                      aria-selected={selected}
                       onClick={() => setSelectedPresetId(preset.id)}
-                      className={`text-left p-4 rounded-sm bg-paper border transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer flex flex-col justify-between gap-4 ${
-                        selected ? 'border-navy' : 'border-[var(--line)]'
-                      }`}
+                      className="glass-tile p-[20px] text-left flex flex-col justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
                     >
                       <div className="space-y-2">
-                        <div className="text-[15px] font-semibold text-navy">{preset.judul}</div>
-                        <div className="text-[13px] text-[var(--text-muted)] max-w-[70ch]">
-                          {preset.deskripsi}
+                        <div className="text-[18px] font-semibold leading-snug text-navy">
+                          {preset.judul}
                         </div>
+                        <p className="text-[13px] text-[var(--text-muted)] line-clamp-3">
+                          {preset.deskripsi}
+                        </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[var(--line)] space-y-2 text-[13px]">
-                        <div className="flex justify-between gap-2">
-                          <span className="text-[var(--text-muted)]">WP OP</span>
-                          <span className="text-navy font-medium text-right">{preset.profile.namaOp}</span>
+                      <div className="pt-3 border-t border-[var(--line)] divide-y divide-[var(--line)] text-[13px]">
+                        <div className="py-2 first:pt-0 flex justify-between gap-3">
+                          <span className="text-[var(--text-muted)] shrink-0">WP OP</span>
+                          <span className="text-navy font-semibold text-right">
+                            {preset.profile.namaOp}
+                          </span>
                         </div>
-                        <div className="flex justify-between gap-2">
-                          <span className="text-[var(--text-muted)]">WP Badan</span>
-                          <span className="text-navy font-medium text-right">{preset.profile.namaBadan}</span>
+                        <div className="py-2 flex justify-between gap-3">
+                          <span className="text-[var(--text-muted)] shrink-0">WP Badan</span>
+                          <span className="text-navy font-semibold text-right">
+                            {preset.profile.namaBadan}
+                          </span>
                         </div>
-                        <div className="flex justify-between gap-2">
-                          <span className="text-[var(--text-muted)]">Status</span>
-                          <span className="text-navy font-medium text-right">
+                        <div className="py-2 flex justify-between gap-3">
+                          <span className="text-[var(--text-muted)] shrink-0">Status</span>
+                          <span className="text-navy font-semibold text-right">
                             {preset.profile.ptkpStatus}, {preset.profile.isPkp ? 'PKP' : 'Non-PKP'}
                           </span>
                         </div>
-                        <div className="flex justify-between gap-2">
-                          <span className="text-[var(--text-muted)]">Deposit</span>
-                          <span className="text-navy font-medium text-right">
+                        <div className="py-2 last:pb-0 flex justify-between gap-3">
+                          <span className="text-[var(--text-muted)] shrink-0">Deposit</span>
+                          <span className="text-navy font-semibold text-right">
                             {formatRupiah(preset.initialDeposit)}
                           </span>
                         </div>
@@ -147,8 +171,9 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
               <div className="flex justify-end">
                 <button
                   type="button"
+                  disabled={!selectedPreset}
                   onClick={() => selectedPreset && startPresetCase(selectedPreset)}
-                  className="btn-primary w-full sm:w-auto px-6"
+                  className="btn-primary w-full sm:w-auto"
                 >
                   Mulai
                 </button>
@@ -159,7 +184,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="case-title" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                    <label
+                      htmlFor="case-title"
+                      className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                    >
                       Judul studi kasus
                     </label>
                     <input
@@ -172,7 +200,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
                     />
                   </div>
                   <div>
-                    <label htmlFor="case-op-name" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                    <label
+                      htmlFor="case-op-name"
+                      className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                    >
                       Nama WP orang pribadi
                     </label>
                     <input
@@ -186,7 +217,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="case-op-npwp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                      <label
+                        htmlFor="case-op-npwp"
+                        className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                      >
                         NPWP 16 digit OP
                       </label>
                       <input
@@ -199,7 +233,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="case-ptkp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                      <label
+                        htmlFor="case-ptkp"
+                        className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                      >
                         Status PTKP
                       </label>
                       <select
@@ -220,7 +257,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
 
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="case-badan-name" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                    <label
+                      htmlFor="case-badan-name"
+                      className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                    >
                       Nama perusahaan
                     </label>
                     <input
@@ -234,7 +274,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="case-badan-npwp" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                      <label
+                        htmlFor="case-badan-npwp"
+                        className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                      >
                         NPWP 16 digit badan
                       </label>
                       <input
@@ -247,7 +290,10 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="case-deposit" className="block text-[13px] text-[var(--text-muted)] mb-2">
+                      <label
+                        htmlFor="case-deposit"
+                        className="block text-[13px] text-[var(--text-muted)] mb-2 px-2"
+                      >
                         Saldo awal deposit
                       </label>
                       <input
@@ -262,7 +308,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="flex items-center gap-3 h-[44px] px-3 rounded-sm bg-paper border border-[var(--line)] cursor-pointer">
+                    <label className="flex items-center gap-3 h-[48px] px-[20px] rounded-pill bg-[rgba(242,241,239,0.9)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isPkp}
@@ -285,7 +331,7 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({ onOpenDosenView }) => {
               </div>
 
               <div className="flex justify-end pt-4 border-t border-[var(--line)]">
-                <button type="submit" className="btn-primary w-full sm:w-auto px-6">
+                <button type="submit" className="btn-primary w-full sm:w-auto">
                   Mulai
                 </button>
               </div>

@@ -14,7 +14,7 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/main.tsx'])
   </head>
-  <body class="bg-bg text-navy antialiased font-sans">
+  <body class="text-navy antialiased font-sans">
     <div id="root"></div>
   </body>
 </html>

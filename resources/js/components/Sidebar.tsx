@@ -62,16 +62,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   if (!sandbox) return null;
 
   return (
-    <aside className="w-full lg:w-[220px] shrink-0 no-print">
+    <aside className="w-full lg:w-[240px] shrink-0 no-print">
       <div className="glass p-6">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[15px] font-semibold text-navy">Coretax Simulator</span>
+          <span className="text-[18px] font-semibold text-navy">Coretax</span>
           <button
             type="button"
             onClick={onToggleDrawer}
             aria-label={drawerOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={drawerOpen}
-            className="lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-sm text-navy hover:bg-paper transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-pill text-navy hover:bg-paper transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
           >
             {drawerOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
           </button>
@@ -84,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {NAV_SECTIONS.map((section, idx) => (
             <div key={section.label ?? idx} className="space-y-1">
               {section.label && (
-                <div className="px-3 pt-2 text-[13px] text-[var(--text-muted)]">
+                <div className="px-4 pt-2 text-[13px] text-[var(--text-muted)]">
                   {section.label}
                 </div>
               )}
@@ -96,9 +96,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     type="button"
                     onClick={() => onNavigate(item.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`w-full text-left min-h-[44px] px-3 rounded-sm text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
+                    className={`w-full text-left min-h-[44px] px-4 rounded-pill text-[15px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer ${
                       active
-                        ? 'bg-paper text-navy font-semibold border-l-4 border-accent'
+                        ? 'bg-paper text-navy font-semibold outline outline-2 -outline-offset-2 outline-accent'
                         : 'text-[var(--text-muted)] hover:bg-paper hover:text-navy font-normal'
                     }`}
                   >

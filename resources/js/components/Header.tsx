@@ -28,16 +28,16 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="space-y-4 no-print">
-      <h1 className="text-[28px] font-bold leading-tight text-navy">{pageTitle}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-[32px] font-bold leading-tight text-navy">{pageTitle}</h1>
 
-      <div className="glass p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => switchRole(isImpersonating ? 'OP' : 'BADAN')}
             className="btn-secondary max-w-full"
           >
-            <span className="truncate max-w-[220px]">{activeTaxpayerName}</span>
+            <span className="truncate max-w-[200px]">{activeTaxpayerName}</span>
           </button>
 
           <button type="button" onClick={onOpenVendorModal} className="btn-secondary">
@@ -52,20 +52,20 @@ export const Header: React.FC<HeaderProps> = ({
             Reset
           </button>
         </div>
-
-        {showSearch && (
-          <div className="w-full sm:w-[220px]">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Cari dokumen"
-              aria-label="Cari dokumen"
-              className="input-field"
-            />
-          </div>
-        )}
       </div>
+
+      {showSearch && (
+        <div className="max-w-[320px]">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Cari dokumen"
+            aria-label="Cari dokumen"
+            className="input-field"
+          />
+        </div>
+      )}
     </header>
   );
 };

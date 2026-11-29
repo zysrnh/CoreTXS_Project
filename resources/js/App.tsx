@@ -83,8 +83,8 @@ const PortalShell: React.FC = () => {
   const meta = PAGE_META[activePage];
 
   return (
-    <div className="min-h-screen bg-bg px-4 py-6 md:px-6 md:py-8">
-      <div className="max-w-[1100px] mx-auto flex flex-col lg:flex-row gap-6 items-start">
+    <div className="min-h-screen p-4 md:p-8">
+      <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row gap-6 items-start">
         <Sidebar
           activePage={activePage}
           onNavigate={(page) => {

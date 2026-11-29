@@ -42,10 +42,23 @@ class AuthController extends Controller
 
     public function students(): JsonResponse
     {
+        $demoAllowed = app()->environment('local')
+            || filter_var(env('APP_DEMO_LOGIN', false), FILTER_VALIDATE_BOOL);
+
+        if (!$demoAllowed) {
+            return response()->json([
+                'enabled' => false,
+                'students' => [],
+            ]);
+        }
+
         $rows = Student::orderByRaw("CASE WHEN role = 'dosen' THEN 1 ELSE 0 END")
-            ->orderBy('nim')
+            ->orderBy('id')
             ->get(['nim', 'nama', 'kelas', 'prodi', 'role']);
 
-        return response()->json(['students' => $rows]);
+        return response()->json([
+            'enabled' => true,
+            'students' => $rows,
+        ]);
     }
 }

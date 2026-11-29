@@ -50,6 +50,11 @@ const formatStatus = (status: string): string => {
   return 'Konsep';
 };
 
+function getInitial(name: string): string {
+  const trimmed = name.trim();
+  return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+}
+
 export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({ onOpenSimulator }) => {
   const { student, logoutStudent } = useCoretax();
   const [data, setData] = useState<OverviewData | null>(null);
@@ -82,13 +87,22 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({ onOpenSi
   if (!student) return null;
 
   return (
-    <div className="min-h-screen bg-bg px-4 py-6 md:px-6 md:py-8">
-      <div className="max-w-[1100px] mx-auto space-y-6">
+    <div className="min-h-screen p-4 md:p-8">
+      <div className="max-w-[1200px] mx-auto space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-[28px] font-bold leading-tight text-navy">Monitoring kelas</h1>
+          <h1 className="text-[32px] font-bold leading-tight text-navy">Monitoring kelas</h1>
 
-          <div className="glass px-4 py-2 flex flex-wrap items-center gap-3">
-            <span className="text-[15px] text-navy">{student.nama}</span>
+          <div className="glass-tile !rounded-pill p-2 flex flex-wrap items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="w-8 h-8 rounded-pill bg-navy text-paper text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+            >
+              {getInitial(student.nama)}
+            </span>
+            <div className="flex flex-wrap items-baseline gap-2 pr-1">
+              <span className="text-[15px] font-medium text-navy">{student.nama}</span>
+              <span className="text-[13px] text-[var(--text-muted)]">{student.nim}</span>
+            </div>
             <button type="button" onClick={onOpenSimulator} className="btn-secondary">
               Buka simulator
             </button>
@@ -98,41 +112,41 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({ onOpenSi
           </div>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="glass p-6 space-y-2">
-            <div className="text-[15px] text-[var(--text-muted)]">Mahasiswa</div>
-            <div className="text-[20px] font-semibold text-navy">
-              {data?.summary.totalStudents ?? 0}
+        <section className="glass p-6 md:p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="glass-tile p-[20px] space-y-2">
+              <div className="text-[13px] text-[var(--text-muted)]">Mahasiswa</div>
+              <div className="text-[18px] font-semibold text-navy">
+                {data?.summary.totalStudents ?? 0}
+              </div>
             </div>
-          </div>
-          <div className="glass p-6 space-y-2">
-            <div className="text-[15px] text-[var(--text-muted)]">Sesi aktif</div>
-            <div className="text-[20px] font-semibold text-navy">
-              {data?.summary.activeSessions ?? 0}
+            <div className="glass-tile p-[20px] space-y-2">
+              <div className="text-[13px] text-[var(--text-muted)]">Sesi aktif</div>
+              <div className="text-[18px] font-semibold text-navy">
+                {data?.summary.activeSessions ?? 0}
+              </div>
             </div>
-          </div>
-          <div className="glass p-6 space-y-2">
-            <div className="text-[15px] text-[var(--text-muted)]">SPT dilaporkan</div>
-            <div className="text-[20px] font-semibold text-navy">
-              {data?.summary.reportedSpt ?? 0}
+            <div className="glass-tile p-[20px] space-y-2">
+              <div className="text-[13px] text-[var(--text-muted)]">SPT dilaporkan</div>
+              <div className="text-[18px] font-semibold text-navy">
+                {data?.summary.reportedSpt ?? 0}
+              </div>
             </div>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[20px] font-semibold text-navy">Progres mahasiswa</h2>
-            <button
-              type="button"
-              onClick={() => void fetchOverview()}
-              disabled={loading}
-              className="btn-primary"
-            >
-              Muat ulang
-            </button>
           </div>
 
-          <div className="glass p-6 md:p-8">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[18px] font-semibold text-navy">Progres mahasiswa</h2>
+              <button
+                type="button"
+                onClick={() => void fetchOverview()}
+                disabled={loading}
+                className="btn-primary"
+              >
+                Muat ulang
+              </button>
+            </div>
+
             {error ? (
               <p role="alert" className="text-[13px] text-danger">
                 {error}
@@ -142,7 +156,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({ onOpenSi
                 Belum ada data mahasiswa.
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="glass-tile p-[20px] overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
@@ -178,17 +192,17 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({ onOpenSi
               </div>
             )}
           </div>
-        </div>
 
-        <div className="space-y-3">
-          <h2 className="text-[20px] font-semibold text-navy">Arsip SPT</h2>
-          <div className="glass p-6 md:p-8">
+          <div className="space-y-4">
+            <h2 className="text-[18px] font-semibold text-navy">Arsip SPT</h2>
             {!data || data.submissions.length === 0 ? (
-              <p className="py-6 text-center text-[15px] text-[var(--text-muted)]">
-                Belum ada SPT yang tercatat.
-              </p>
+              <div className="glass-tile p-[20px]">
+                <p className="py-4 text-center text-[15px] text-[var(--text-muted)]">
+                  Belum ada SPT yang tercatat.
+                </p>
+              </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="glass-tile p-[20px] overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--line)] text-[13px] font-semibold text-[var(--text-muted)]">
@@ -239,7 +253,7 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({ onOpenSi
               </div>
             )}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

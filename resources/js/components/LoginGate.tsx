@@ -1,17 +1,67 @@
-import React, { useState } from 'react';
-import { STUDENT_SEEDER } from '../data/studentSeeder';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useCoretax } from '../context/CoretaxContext';
+import { StudentRecord } from '../types/coretax';
+
+interface DemoAccountsResponse {
+  enabled?: boolean;
+  students?: StudentRecord[];
+}
+
+function getInitial(name: string): string {
+  const trimmed = name.trim();
+  return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+}
+
+function getFirstName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return parts[0] || name.trim();
+}
 
 export const LoginGate: React.FC = () => {
-  const { loginByNim, loginStudent } = useCoretax();
+  const { loginByNim } = useCoretax();
   const [nim, setNim] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [demoAccounts, setDemoAccounts] = useState<StudentRecord[]>([]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    let active = true;
+    fetch('/api/students', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: DemoAccountsResponse | null) => {
+        if (!active || !data) return;
+        if (data.enabled && Array.isArray(data.students) && data.students.length > 0) {
+          setDemoEnabled(true);
+          setDemoAccounts(data.students);
+        } else {
+          setDemoEnabled(false);
+          setDemoAccounts([]);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setDemoEnabled(false);
+        setDemoAccounts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const firstNameCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const acc of demoAccounts) {
+      const first = getFirstName(acc.nama).toLowerCase();
+      counts.set(first, (counts.get(first) ?? 0) + 1);
+    }
+    return counts;
+  }, [demoAccounts]);
+
+  const authenticate = async (targetNim: string) => {
+    if (submitting) return;
     setSubmitting(true);
-    const res = await loginByNim(nim);
+    const res = await loginByNim(targetNim);
     setSubmitting(false);
     if (!res.ok) {
       setError(res.message ?? 'NIM tidak ditemukan. Masukkan NIM yang terdaftar.');
@@ -20,11 +70,16 @@ export const LoginGate: React.FC = () => {
     setError('');
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await authenticate(nim);
+  };
+
   return (
-    <div className="min-h-screen bg-bg flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-[400px]">
-        <div className="glass p-6 md:p-8">
-          <h1 className="text-[28px] font-bold leading-tight text-navy">
+    <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
+      <div className="w-full max-w-[420px]">
+        <div className="glass p-8">
+          <h1 className="text-[32px] font-bold leading-tight text-navy">
             Coretax Simulator
           </h1>
 
@@ -44,7 +99,7 @@ export const LoginGate: React.FC = () => {
                 autoFocus
               />
               {error && (
-                <p role="alert" className="mt-2 text-[13px] text-danger">
+                <p role="alert" className="mt-2 px-2 text-[13px] text-danger">
                   {error}
                 </p>
               )}
@@ -56,18 +111,33 @@ export const LoginGate: React.FC = () => {
           </form>
         </div>
 
-        {import.meta.env.DEV && (
-          <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2">
-            {STUDENT_SEEDER.map((s) => (
-              <button
-                key={s.nim}
-                type="button"
-                onClick={() => loginStudent(s)}
-                className="min-h-[44px] px-2 text-[13px] text-navy underline-offset-4 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
-              >
-                {s.nama}
-              </button>
-            ))}
+        {demoEnabled && demoAccounts.length > 0 && (
+          <div className="glass mt-4 p-[20px]">
+            <div className="text-[13px] text-[var(--text-muted)]">Akun demo</div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {demoAccounts.map((acc) => {
+                const first = getFirstName(acc.nama);
+                const label =
+                  (firstNameCounts.get(first.toLowerCase()) ?? 0) > 1 ? acc.nama : first;
+                return (
+                  <button
+                    key={acc.nim}
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void authenticate(acc.nim)}
+                    className="glass-tile !rounded-pill min-h-[44px] pl-2 pr-4 inline-flex items-center gap-2 text-[15px] text-navy transition-opacity duration-150 ease-out hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer disabled:opacity-50"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-[28px] h-[28px] rounded-pill bg-navy text-paper text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+                    >
+                      {getInitial(acc.nama)}
+                    </span>
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

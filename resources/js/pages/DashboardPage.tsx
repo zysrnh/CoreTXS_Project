@@ -36,12 +36,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
           : spt.status === 'MENUNGGU_PEMBAYARAN'
           ? 'Menunggu bayar'
           : 'Konsep',
-      tone:
-        spt.status === 'DILAPORKAN'
-          ? 'done'
-          : spt.status === 'MENUNGGU_PEMBAYARAN'
-          ? 'active'
-          : 'active',
+      tone: spt.status === 'DILAPORKAN' ? 'done' : 'active',
       nominal: spt.kurangBayar !== 0 ? formatRupiah(spt.kurangBayar) : 'Nihil',
       referensi: spt.bpeNomor ?? 'Draft',
       targetPage: 'spt' as NavPageId,
@@ -75,12 +70,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
   );
 
   return (
-    <div className="space-y-6">
+    <div className="glass p-6 md:p-8 space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass p-6 space-y-4">
-          <div className="text-[15px] text-[var(--text-muted)]">Saldo deposit</div>
-          <div className="text-[20px] font-semibold text-navy">
-            {formatRupiah(sandbox.depositBalance)}
+        <div className="glass-tile p-[20px] flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <div className="text-[13px] text-[var(--text-muted)]">Saldo deposit</div>
+            <div className="text-[18px] font-semibold text-navy">
+              {formatRupiah(sandbox.depositBalance)}
+            </div>
           </div>
           <button
             type="button"
@@ -91,34 +88,36 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
           </button>
         </div>
 
-        <div className="glass p-6 space-y-3">
+        <div className="glass-tile p-[20px] space-y-3">
           <div className="text-[13px] text-[var(--text-muted)]">Ringkasan status</div>
-          <div className="space-y-2 text-[15px]">
-            <div className="flex justify-between gap-2">
+          <div className="divide-y divide-[var(--line)] text-[15px]">
+            <div className="py-2 first:pt-0 flex justify-between gap-2">
               <span className="text-[var(--text-muted)]">Tagihan aktif</span>
               <span className="font-semibold text-navy">{pendingBillCount}</span>
             </div>
-            <div className="flex justify-between gap-2">
+            <div className="py-2 flex justify-between gap-2">
               <span className="text-[var(--text-muted)]">Draft faktur</span>
               <span className="font-semibold text-navy">{draftInvoiceCount}</span>
             </div>
-            <div className="flex justify-between gap-2">
+            <div className="py-2 last:pb-0 flex justify-between gap-2">
               <span className="text-[var(--text-muted)]">SPT dilaporkan</span>
               <span className="font-semibold text-navy">{reportedSptCount}</span>
             </div>
           </div>
         </div>
 
-        <div className="glass p-6 space-y-3">
-          <div className="text-[13px] text-[var(--text-muted)]">Buku besar</div>
-          <div className="space-y-2 text-[15px]">
-            <div className="flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">Debit</span>
-              <span className="font-semibold text-navy">{formatRupiah(totalDebit)}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-[var(--text-muted)]">Kredit</span>
-              <span className="font-semibold text-navy">{formatRupiah(totalKredit)}</span>
+        <div className="glass-tile p-[20px] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="text-[13px] text-[var(--text-muted)]">Buku besar</div>
+            <div className="divide-y divide-[var(--line)] text-[15px]">
+              <div className="py-2 first:pt-0 flex justify-between gap-2">
+                <span className="text-[var(--text-muted)]">Debit</span>
+                <span className="font-semibold text-navy">{formatRupiah(totalDebit)}</span>
+              </div>
+              <div className="py-2 last:pb-0 flex justify-between gap-2">
+                <span className="text-[var(--text-muted)]">Kredit</span>
+                <span className="font-semibold text-navy">{formatRupiah(totalKredit)}</span>
+              </div>
             </div>
           </div>
           <button
@@ -131,35 +130,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[20px] font-semibold text-navy">Dokumen aktif</h2>
+          <h2 className="text-[18px] font-semibold text-navy">Dokumen aktif</h2>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate('efaktur-keluaran')}
-              className="btn-secondary bg-paper"
+              className="btn-secondary"
             >
               Buat faktur
             </button>
             <button
               type="button"
               onClick={() => onNavigate('ebupot-pph21')}
-              className="btn-secondary bg-paper"
+              className="btn-secondary"
             >
               Buat bupot
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('spt')}
-              className="btn-primary"
-            >
+            <button type="button" onClick={() => onNavigate('spt')} className="btn-primary">
               Buat SPT
             </button>
           </div>
         </div>
 
-        <div className="glass p-6 md:p-8">
+        <div className="glass-tile p-[20px]">
           {pipelineRows.length === 0 ? (
             <div className="py-6 text-center space-y-4">
               <p className="text-[15px] text-[var(--text-muted)]">
@@ -210,7 +205,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
                         <button
                           type="button"
                           onClick={() => onNavigate(row.targetPage)}
-                          className="min-h-[44px] px-2 text-navy font-medium underline-offset-4 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+                          className="min-h-[44px] px-3 text-navy font-medium underline-offset-4 hover:underline rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
                         >
                           Buka
                         </button>
@@ -225,9 +220,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
       </div>
 
       {sandbox.activities.length > 0 && (
-        <div className="space-y-3">
-          <h2 className="text-[20px] font-semibold text-navy">Aktivitas terbaru</h2>
-          <div className="glass p-6 md:p-8">
+        <div className="space-y-4">
+          <h2 className="text-[18px] font-semibold text-navy">Aktivitas terbaru</h2>
+          <div className="glass-tile p-[20px]">
             <div className="divide-y divide-[var(--line)]">
               {sandbox.activities.slice(0, 6).map((act) => (
                 <div
@@ -236,9 +231,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, search
                 >
                   <div className="min-w-0">
                     <div className="text-[15px] font-medium text-navy">{act.judul}</div>
-                    <div className="text-[13px] text-[var(--text-muted)] max-w-[70ch]">
-                      {act.detail}
-                    </div>
+                    <div className="text-[13px] text-[var(--text-muted)]">{act.detail}</div>
                   </div>
                   <span className="text-[13px] text-[var(--text-muted)] shrink-0">{act.waktu}</span>
                 </div>
