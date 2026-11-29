@@ -34,6 +34,7 @@ const PortalShell: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
   const [bpeSpt, setBpeSpt] = useState<SptReturn | null>(null);
+  const [dosenTab, setDosenTab] = useState<'monitoring' | 'mahasiswa' | 'kasus'>('monitoring');
 
   const [passModal, setPassModal] = useState<{
     open: boolean;
@@ -55,19 +56,39 @@ const PortalShell: React.FC = () => {
   const showDosenView = isDosen;
 
   const activeRoute: RailRouteId = showDosenView
-    ? 'dosen'
+    ? dosenTab === 'mahasiswa'
+      ? 'dosen-mahasiswa'
+      : dosenTab === 'kasus'
+      ? 'dosen-kasus'
+      : 'dosen'
     : !sandbox
     ? 'studi-kasus'
     : activePage;
 
   const pageTitle = showDosenView
-    ? 'Monitoring & Kasus'
+    ? dosenTab === 'mahasiswa'
+      ? 'Daftar mahasiswa'
+      : dosenTab === 'kasus'
+      ? 'Kelola studi kasus'
+      : 'Monitoring mahasiswa'
     : !sandbox
     ? 'Overview & Studi Kasus'
     : PAGE_META[activePage].title;
 
   const handleSelectRoute = (route: RailRouteId) => {
-    if (isDosen || route === 'dosen') {
+    if (route === 'dosen') {
+      setDosenTab('monitoring');
+      return;
+    }
+    if (route === 'dosen-mahasiswa') {
+      setDosenTab('mahasiswa');
+      return;
+    }
+    if (route === 'dosen-kasus') {
+      setDosenTab('kasus');
+      return;
+    }
+    if (isDosen) {
       return;
     }
     if (route === 'studi-kasus') {
@@ -123,7 +144,7 @@ const PortalShell: React.FC = () => {
 
         <section key={`${activeRoute}-${sandbox?.caseId ?? 'none'}`} className="p-4 sm:p-6 space-y-5 animate-page-enter">
             {showDosenView ? (
-              <DosenDashboardPage />
+              <DosenDashboardPage subView={dosenTab} />
             ) : !sandbox ? (
               <CaseLobby />
             ) : (

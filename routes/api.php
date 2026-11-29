@@ -18,3 +18,6 @@ Route::get('/dosen/overview', [DosenController::class, 'overview']);
 Route::post('/dosen/cases', [DosenController::class, 'storeCase']);
 Route::patch('/dosen/cases/{id}/toggle', [DosenController::class, 'toggleCase']);
 Route::delete('/dosen/cases/{id}', [DosenController::class, 'destroyCase']);
+Route::post('/dosen/students', [DosenController::class, 'storeStudent']);
+Route::post('/dosen/students/import', [DosenController::class, 'importStudents']);
+Route::delete('/dosen/students/{id}', [DosenController::class, 'destroyStudent']);

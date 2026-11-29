@@ -6,6 +6,7 @@ import {
   FileCheck2,
   FileText,
   FolderKanban,
+  GraduationCap,
   Home,
   Inbox,
   Layers,
@@ -19,7 +20,12 @@ import {
 } from 'lucide-react';
 import { CaseStudyPreset, NavPageId } from '../types/coretax';
 
-export type RailRouteId = 'dosen' | 'studi-kasus' | NavPageId;
+export type RailRouteId =
+  | 'dosen'
+  | 'dosen-mahasiswa'
+  | 'dosen-kasus'
+  | 'studi-kasus'
+  | NavPageId;
 
 interface SidebarProps {
   activeRoute: RailRouteId;
@@ -40,7 +46,9 @@ interface MenuItem {
 }
 
 const UNIFIED_MENU: MenuItem[] = [
-  { id: 'dosen', label: 'Monitoring & Kasus', icon: Users, dosenOnly: true },
+  { id: 'dosen', label: 'Monitoring', icon: Users, dosenOnly: true },
+  { id: 'dosen-mahasiswa', label: 'Daftar mahasiswa', icon: GraduationCap, dosenOnly: true },
+  { id: 'dosen-kasus', label: 'Kelola studi kasus', icon: FolderKanban, dosenOnly: true },
   { id: 'studi-kasus', label: 'Studi kasus', icon: FolderKanban },
   { id: 'dashboard', label: 'Beranda', icon: Home },
   { id: 'portal-profil', label: 'Profil pajak', icon: User },

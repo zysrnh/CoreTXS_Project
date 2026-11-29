@@ -97,9 +97,12 @@ class DosenController extends Controller
                     : null;
 
                 return [
+                    'id' => $s->id,
                     'nim' => $s->nim,
+                    'email' => $s->email,
                     'nama' => $s->nama,
                     'kelas' => $s->kelas,
+                    'prodi' => $s->prodi,
                     'caseTitle' => $session?->case_title,
                     'depositBalance' => $session?->deposit_balance ?? 0,
                     'missionCompleted' => $session?->mission_completed ?? 0,
@@ -114,6 +117,13 @@ class DosenController extends Controller
                 ];
             });
 
+        $classes = $students
+            ->pluck('kelas')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
         $submissions = SptSubmission::with('student:id,nim,nama,kelas')
             ->orderByDesc('updated_at')
             ->limit(100)
@@ -122,6 +132,7 @@ class DosenController extends Controller
                 'id' => $row->id,
                 'nim' => $row->student?->nim ?? '-',
                 'nama' => $row->student?->nama ?? '-',
+                'kelas' => $row->student?->kelas ?? '-',
                 'caseTitle' => $row->case_title,
                 'wpNama' => $row->wp_nama,
                 'wpNpwp' => $row->wp_npwp,
@@ -156,6 +167,7 @@ class DosenController extends Controller
                     ? (int) round($students->avg('progressPercent'))
                     : 0,
             ],
+            'classes' => $classes,
             'students' => $students,
             'submissions' => $submissions,
             'cases' => $cases,
@@ -234,6 +246,101 @@ class DosenController extends Controller
     {
         $case = CaseStudy::findOrFail($id);
         $case->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function storeStudent(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'nim' => ['required', 'string', 'max:32'],
+            'nama' => ['required', 'string', 'max:120'],
+            'kelas' => ['required', 'string', 'max:32'],
+            'email' => ['nullable', 'email', 'max:160'],
+            'prodi' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $nim = trim($validated['nim']);
+        $email = trim($validated['email'] ?? '') ?: strtolower($nim) . '@fellow.lpkia.ac.id';
+        $prodi = trim($validated['prodi'] ?? '') ?: 'D3 Sistem Informasi';
+
+        $student = Student::updateOrCreate(
+            ['nim' => $nim],
+            [
+                'nama' => trim($validated['nama']),
+                'kelas' => strtoupper(trim($validated['kelas'])),
+                'email' => strtolower($email),
+                'prodi' => $prodi,
+                'role' => 'student',
+            ]
+        );
+
+        return response()->json([
+            'ok' => true,
+            'student' => $student,
+        ], 201);
+    }
+
+    public function importStudents(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'rows' => ['required', 'array', 'min:1', 'max:500'],
+            'rows.*.nim' => ['required', 'string', 'max:32'],
+            'rows.*.nama' => ['required', 'string', 'max:120'],
+            'rows.*.kelas' => ['required', 'string', 'max:32'],
+            'rows.*.email' => ['nullable', 'string', 'max:160'],
+            'rows.*.prodi' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $created = 0;
+        $updated = 0;
+
+        foreach ($validated['rows'] as $row) {
+            $nim = trim((string) $row['nim']);
+            $nama = trim((string) $row['nama']);
+            $kelas = strtoupper(trim((string) $row['kelas']));
+            if ($nim === '' || $nama === '' || $kelas === '') {
+                continue;
+            }
+
+            $rawEmail = trim((string) ($row['email'] ?? ''));
+            $email = $rawEmail !== '' ? strtolower($rawEmail) : strtolower($nim) . '@fellow.lpkia.ac.id';
+            $prodi = trim((string) ($row['prodi'] ?? '')) ?: 'D3 Sistem Informasi';
+
+            $existing = Student::where('nim', $nim)->first();
+            if ($existing) {
+                $existing->update([
+                    'nama' => $nama,
+                    'kelas' => $kelas,
+                    'email' => $email,
+                    'prodi' => $prodi,
+                    'role' => 'student',
+                ]);
+                $updated++;
+            } else {
+                Student::create([
+                    'nim' => $nim,
+                    'nama' => $nama,
+                    'kelas' => $kelas,
+                    'email' => $email,
+                    'prodi' => $prodi,
+                    'role' => 'student',
+                ]);
+                $created++;
+            }
+        }
+
+        return response()->json([
+            'ok' => true,
+            'created' => $created,
+            'updated' => $updated,
+        ]);
+    }
+
+    public function destroyStudent(int $id): JsonResponse
+    {
+        $student = Student::where('role', 'student')->findOrFail($id);
+        $student->delete();
 
         return response()->json(['ok' => true]);
     }
