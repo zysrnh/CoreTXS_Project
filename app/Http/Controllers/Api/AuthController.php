@@ -131,7 +131,12 @@ class AuthController extends Controller
             ));
         }
 
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            ->with([
+                'hd' => 'fellow.lpkia.ac.id',
+                'prompt' => 'select_account',
+            ])
+            ->redirect();
     }
 
     public function googleCallback(): RedirectResponse
