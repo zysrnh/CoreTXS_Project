@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   BookOpen,
   ChevronDown,
-  ChevronRight,
   CreditCard,
   FileCheck2,
   FileText,
@@ -86,7 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Brand */}
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#011E60] inline-flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#011E60] inline-flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#F7B700]" />
               </span>
               <span className="text-base font-bold tracking-tight text-[#011E60]">
@@ -98,7 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#011E60] hover:bg-[#F2F1EF] cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#011E60] hover:bg-[#F2F1EF] active:scale-95 transition-all duration-150 cursor-pointer"
             >
               {mobileOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
             </button>
@@ -107,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Unified Menu */}
           <nav
             aria-label="Menu utama"
-            className={`${mobileOpen ? 'block' : 'hidden'} lg:block space-y-1`}
+            className={`${mobileOpen ? 'block animate-page-enter' : 'hidden'} lg:block space-y-1`}
           >
             {visibleMenu.map((item) => {
               const Icon = item.icon;
@@ -121,48 +120,62 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRoute('studi-kasus')}
-                        className={`flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                        className={`group flex-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                           active
-                            ? 'bg-[#011E60] text-[#F2F1EF]'
-                            : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60]'
+                            ? 'bg-[#011E60] text-[#F2F1EF] shadow-sm'
+                            : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60] hover:translate-x-0.5'
                         }`}
                       >
-                        <Icon size={17} strokeWidth={1.75} className="shrink-0" />
+                        <Icon
+                          size={17}
+                          strokeWidth={1.75}
+                          className="shrink-0 transition-transform duration-150 group-hover:scale-110"
+                        />
                         <span className="truncate">{item.label}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setCasesExpanded((v) => !v)}
                         aria-label="Tampilkan daftar studi kasus"
-                        className="w-8 h-9 inline-flex items-center justify-center rounded-lg text-[#011E60]/55 hover:bg-[#F2F1EF] hover:text-[#011E60] cursor-pointer"
+                        className="w-8 h-9 inline-flex items-center justify-center rounded-lg text-[#011E60]/55 hover:bg-[#F2F1EF] hover:text-[#011E60] active:scale-95 transition-all duration-150 cursor-pointer"
                       >
-                        {casesExpanded ? (
-                          <ChevronDown size={15} strokeWidth={1.75} />
-                        ) : (
-                          <ChevronRight size={15} strokeWidth={1.75} />
-                        )}
+                        <ChevronDown
+                          size={15}
+                          strokeWidth={1.75}
+                          className={`transition-transform duration-200 ease-out ${
+                            casesExpanded ? 'rotate-0' : '-rotate-90'
+                          }`}
+                        />
                       </button>
                     </div>
 
-                    {casesExpanded && cases.length > 0 && (
-                      <div className="ml-4 pl-3 border-l border-[#011E60]/12 space-y-1">
-                        {cases.map((preset) => {
-                          const isActiveCase = hasSandbox && activeCaseId === preset.id;
-                          return (
-                            <button
-                              key={preset.id}
-                              type="button"
-                              onClick={() => handleCaseClick(preset)}
-                              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer truncate block ${
-                                isActiveCase
-                                  ? 'bg-[#6A7FC0]/20 text-[#011E60] font-semibold'
-                                  : 'text-[#011E60]/65 hover:bg-[#F2F1EF] hover:text-[#011E60]'
-                              }`}
-                            >
-                              {preset.judul}
-                            </button>
-                          );
-                        })}
+                    {cases.length > 0 && (
+                      <div
+                        className={`grid transition-all duration-200 ease-out ${
+                          casesExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="ml-4 pl-3 border-l border-[#011E60]/12 space-y-1 py-0.5">
+                            {cases.map((preset) => {
+                              const isActiveCase = hasSandbox && activeCaseId === preset.id;
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  onClick={() => handleCaseClick(preset)}
+                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer truncate block ${
+                                    isActiveCase
+                                      ? 'bg-[#6A7FC0]/20 text-[#011E60] font-semibold'
+                                      : 'text-[#011E60]/65 hover:bg-[#F2F1EF] hover:text-[#011E60] hover:translate-x-0.5'
+                                  }`}
+                                >
+                                  {preset.judul}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -174,13 +187,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleRoute(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  className={`group w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer ${
                     active
-                      ? 'bg-[#011E60] text-[#F2F1EF]'
-                      : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60]'
+                      ? 'bg-[#011E60] text-[#F2F1EF] shadow-sm'
+                      : 'text-[#011E60]/75 hover:bg-[#F2F1EF] hover:text-[#011E60] hover:translate-x-0.5'
                   }`}
                 >
-                  <Icon size={17} strokeWidth={1.75} className="shrink-0" />
+                  <Icon
+                    size={17}
+                    strokeWidth={1.75}
+                    className="shrink-0 transition-transform duration-150 group-hover:scale-110"
+                  />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -193,9 +210,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[#011E60]/70 hover:bg-red-50 hover:text-[#B3261E] transition-colors cursor-pointer"
+            className="group w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[#011E60]/70 hover:bg-red-50 hover:text-[#B3261E] active:scale-[0.98] transition-all duration-150 ease-out cursor-pointer"
           >
-            <LogOut size={17} strokeWidth={1.75} />
+            <LogOut
+              size={17}
+              strokeWidth={1.75}
+              className="transition-transform duration-150 group-hover:-translate-x-0.5"
+            />
             <span>Keluar</span>
           </button>
         </div>
