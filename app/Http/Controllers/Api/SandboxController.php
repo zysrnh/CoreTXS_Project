@@ -12,11 +12,24 @@ use Illuminate\Http\Request;
 
 class SandboxController extends Controller
 {
-    public function cases(): JsonResponse
+    public function cases(Request $request): JsonResponse
     {
+        $studentKelas = strtoupper(trim((string) $request->query('kelas', '')));
+
         $cases = CaseStudy::where('is_active', true)
             ->orderBy('id')
             ->get()
+            ->filter(function (CaseStudy $c) use ($studentKelas) {
+                $targetClass = strtoupper(trim((string) ($c->profile_json['targetClass'] ?? 'ALL')));
+                if ($targetClass === '' || $targetClass === 'ALL') {
+                    return true;
+                }
+                if ($studentKelas === '' || $studentKelas === 'DOSEN') {
+                    return true;
+                }
+                return $targetClass === $studentKelas;
+            })
+            ->values()
             ->map(fn (CaseStudy $c) => [
                 'id' => $c->slug,
                 'judul' => $c->judul,
@@ -25,6 +38,8 @@ class SandboxController extends Controller
                 'fokusMateri' => $c->fokus_materi,
                 'initialMode' => $c->initial_mode,
                 'initialDeposit' => $c->initial_deposit,
+                'targetClass' => $c->profile_json['targetClass'] ?? 'ALL',
+                'durationLimitMinutes' => (int) ($c->profile_json['durationLimitMinutes'] ?? 0),
                 'profile' => $c->profile_json,
                 'seedInvoices' => $c->seed_invoices_json,
                 'seedBupots' => $c->seed_bupots_json,

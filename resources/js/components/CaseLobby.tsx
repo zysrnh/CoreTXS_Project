@@ -179,15 +179,26 @@ export const CaseLobby: React.FC<CaseLobbyProps> = ({
               </div>
             </div>
             <div className="p-4 rounded-xl bg-[#F2F1EF]/70 space-y-1.5">
-              <div className="font-bold text-[#011E60]">Bekal awal & passphrase</div>
+              <div className="font-bold text-[#011E60]">Bekal awal & pengaturan dosen</div>
               <div className="text-[#011E60]/80">
                 Saldo Deposit: <strong>{formatRupiah(selectedPreset.initialDeposit)}</strong>
               </div>
               <div className="text-[#011E60]/60">
-                Dokumen awal: {selectedPreset.seedInvoices.length} faktur, {selectedPreset.seedBupots.length} bukti potong
+                Mode: <strong>{selectedPreset.initialMode === 'BADAN' ? 'WP Badan' : 'Orang Pribadi'}</strong> · Kelas:{' '}
+                <strong>
+                  {selectedPreset.targetClass && selectedPreset.targetClass !== 'ALL'
+                    ? selectedPreset.targetClass
+                    : 'Semua kelas'}
+                </strong>
               </div>
               <div className="text-[#011E60]/60">
-                Passphrase: <code className="font-semibold text-[#011E60]">{selectedPreset.profile.passphrase}</code>
+                Batas waktu:{' '}
+                <strong>
+                  {selectedPreset.durationLimitMinutes && selectedPreset.durationLimitMinutes > 0
+                    ? `${selectedPreset.durationLimitMinutes} menit`
+                    : 'Fleksibel'}
+                </strong>{' '}
+                · Passphrase: <code className="font-semibold text-[#011E60]">{selectedPreset.profile.passphrase}</code>
               </div>
             </div>
           </div>

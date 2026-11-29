@@ -83,6 +83,8 @@ interface OverviewData {
     initialMode: TaxpayerRoleMode;
     initialDeposit: number;
     isActive: boolean;
+    targetClass?: string;
+    durationLimitMinutes?: number;
     profile: {
       namaOp: string;
       namaBadan: string;
@@ -196,6 +198,8 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
   const [isPkp, setIsPkp] = useState(true);
   const [initialDeposit, setInitialDeposit] = useState('5000000');
   const [initialMode, setInitialMode] = useState<TaxpayerRoleMode>('BADAN');
+  const [targetClass, setTargetClass] = useState('ALL');
+  const [durationLimitMinutes, setDurationLimitMinutes] = useState('60');
   const [scenarioKind, setScenarioKind] = useState<SptKind>('PPN_MASA');
   const [penjualan, setPenjualan] = useState('100000000');
   const [pembelian, setPembelian] = useState('40000000');
@@ -337,6 +341,8 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
           isPkp,
           initialDeposit: Number(initialDeposit) || 0,
           initialMode,
+          targetClass,
+          durationLimitMinutes: Number(durationLimitMinutes) || 0,
           scenarioKind,
           penjualan: Number(penjualan) || 0,
           pembelian: Number(pembelian) || 0,
@@ -666,6 +672,36 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                     onChange={(e) => setInitialDeposit(parseDigits(e.target.value))}
                     className="input-field bg-white"
                   />
+                  <div>
+                    <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                      Target kelas
+                    </label>
+                    <CustomSelect
+                      value={targetClass}
+                      onChange={setTargetClass}
+                      ariaLabel="Target kelas"
+                      options={[
+                        { value: 'ALL', label: 'Semua kelas' },
+                        ...(data?.classes ?? []).map((cls) => ({
+                          value: cls,
+                          label: `Kelas ${cls}`,
+                        })),
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#011E60]/70 mb-1">
+                      Batas waktu pengerjaan (menit, 0 = bebas)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={durationLimitMinutes}
+                      onChange={(e) => setDurationLimitMinutes(parseDigits(e.target.value))}
+                      placeholder="60"
+                      className="input-field bg-white"
+                    />
+                  </div>
                 </div>
                 <div className="flex items-end">
                   <label className="inline-flex items-center gap-2 text-sm text-[#011E60] cursor-pointer py-2.5">
@@ -807,6 +843,16 @@ export const DosenDashboardPage: React.FC<DosenDashboardPageProps> = ({
                       <td className="py-3 pr-4">
                         <div className="font-semibold text-[#011E60]">{c.judul}</div>
                         <div className="text-xs text-[#011E60]/55 line-clamp-1">{c.deskripsi}</div>
+                        <div className="flex flex-wrap gap-1.5 mt-1.5">
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#6A7FC0]/15 text-[#011E60]">
+                            {c.targetClass && c.targetClass !== 'ALL' ? `Kelas ${c.targetClass}` : 'Semua kelas'}
+                          </span>
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F2F1EF] text-[#011E60]/70">
+                            {c.durationLimitMinutes && c.durationLimitMinutes > 0
+                              ? `${c.durationLimitMinutes} menit`
+                              : 'Waktu bebas'}
+                          </span>
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-xs text-[#011E60]/70">
                         <div>{c.profile.namaBadan}</div>

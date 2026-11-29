@@ -349,6 +349,8 @@ class DosenController extends Controller
             'initialMode' => $c->initial_mode,
             'initialDeposit' => $c->initial_deposit,
             'isActive' => $c->is_active,
+            'targetClass' => $c->profile_json['targetClass'] ?? 'ALL',
+            'durationLimitMinutes' => (int) ($c->profile_json['durationLimitMinutes'] ?? 0),
             'profile' => $c->profile_json,
             'answerKey' => $this->resolveCaseAnswerKey($c),
         ]);
@@ -383,6 +385,8 @@ class DosenController extends Controller
             'isPkp' => ['required', 'boolean'],
             'initialDeposit' => ['required', 'integer', 'min:0'],
             'initialMode' => ['required', 'in:OP,BADAN'],
+            'targetClass' => ['nullable', 'string', 'max:32'],
+            'durationLimitMinutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
             'scenarioKind' => ['nullable', 'in:PPN_MASA,PPH21_MASA,PPH_TAHUNAN_OP'],
             'penjualan' => ['nullable', 'integer', 'min:0'],
             'pembelian' => ['nullable', 'integer', 'min:0'],
@@ -405,6 +409,9 @@ class DosenController extends Controller
             );
         }
 
+        $targetClass = strtoupper(trim((string) ($validated['targetClass'] ?? 'ALL'))) ?: 'ALL';
+        $durationLimitMinutes = max(0, (int) ($validated['durationLimitMinutes'] ?? 0));
+
         $profile = [
             'namaOp' => trim($validated['namaOp']),
             'npwpOp16' => substr($cleanOp, 0, 16),
@@ -417,6 +424,8 @@ class DosenController extends Controller
             'isPkp' => (bool) $validated['isPkp'],
             'alamat' => 'Bandung, Jawa Barat',
             'passphrase' => 'PajakAman!2026',
+            'targetClass' => $targetClass,
+            'durationLimitMinutes' => $durationLimitMinutes,
         ];
         if ($answerKey !== null) {
             $profile['answerKey'] = $answerKey;

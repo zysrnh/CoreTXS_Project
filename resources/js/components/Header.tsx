@@ -23,7 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   showSearch = false,
   showSandboxActions = false,
 }) => {
-  const { student, sandbox, switchRole, resetCurrentCase } = useCoretax();
+  const { student, sandbox, resetCurrentCase } = useCoretax();
 
   if (!student) return null;
 
@@ -61,16 +61,12 @@ export const Header: React.FC<HeaderProps> = ({
       {showSandboxActions && sandbox && (
         <div className="px-4 sm:px-6 py-3 border-t border-[#011E60]/10 bg-[#F2F1EF]/60 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => switchRole(isImpersonating ? 'OP' : 'BADAN')}
-              className="btn-secondary max-w-full"
-            >
+            <span className="inline-flex items-center h-10 px-3.5 rounded-xl bg-white border border-[#011E60]/12 text-xs font-semibold text-[#011E60]">
               <span className="truncate max-w-[220px]">
                 {isImpersonating ? 'Mode Badan: ' : 'Mode OP: '}
                 {activeTaxpayerName}
               </span>
-            </button>
+            </span>
 
             {onOpenVendorModal && (
               <button type="button" onClick={onOpenVendorModal} className="btn-secondary">

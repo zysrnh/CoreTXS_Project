@@ -223,7 +223,9 @@ export const CoretaxProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const refreshCases = async () => {
     try {
-      const res = await fetch('/api/cases', { headers: { Accept: 'application/json' } });
+      const kelas = student?.kelas ?? '';
+      const query = kelas ? `?kelas=${encodeURIComponent(kelas)}` : '';
+      const res = await fetch(`/api/cases${query}`, { headers: { Accept: 'application/json' } });
       if (!res.ok) return;
       const data = await res.json();
       if (data && Array.isArray(data.cases)) {

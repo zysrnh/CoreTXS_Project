@@ -34,6 +34,8 @@ export interface TaxpayerProfile {
   isPkp: boolean;
   alamat: string;
   passphrase: string;
+  targetClass?: string;
+  durationLimitMinutes?: number;
 }
 
 export interface CaseStudyPreset {
@@ -45,6 +47,8 @@ export interface CaseStudyPreset {
   profile: TaxpayerProfile;
   initialDeposit: number;
   initialMode: TaxpayerRoleMode;
+  targetClass?: string;
+  durationLimitMinutes?: number;
   seedInvoices: Omit<TaxInvoice, 'id'>[];
   seedBupots: Omit<WithholdingSlip, 'id'>[];
 }

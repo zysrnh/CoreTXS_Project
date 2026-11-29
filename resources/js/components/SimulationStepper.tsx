@@ -110,6 +110,11 @@ export const SimulationStepper: React.FC<SimulationStepperProps> = ({
             {currentStep ? currentStep.title : 'Seluruh langkah simulasi selesai dan BPE terbit'}
           </span>
           <span className="text-xs font-semibold text-[#6A7FC0]">({percent}%)</span>
+          {sandbox.profile.durationLimitMinutes && sandbox.profile.durationLimitMinutes > 0 ? (
+            <span className="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F7B700]/20 text-[#011E60]">
+              Batas waktu: {sandbox.profile.durationLimitMinutes} menit
+            </span>
+          ) : null}
         </div>
 
         <button
