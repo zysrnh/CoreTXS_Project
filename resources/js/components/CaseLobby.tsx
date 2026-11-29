@@ -156,7 +156,7 @@ export const CaseLobby: React.FC = () => {
                     key={preset.id}
                     type="button"
                     onClick={() => setSelectedPresetId(preset.id)}
-                    className={`text-left p-5 rounded-xl border transition-colors flex flex-col justify-between gap-4 cursor-pointer ${
+                    className={`text-left p-5 rounded-xl border transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.99] flex flex-col justify-between gap-4 cursor-pointer ${
                       selected
                         ? 'bg-[#6A7FC0]/12 border-[#011E60] ring-2 ring-[#F7B700]/70'
                         : 'bg-[#F2F1EF]/65 border-[#011E60]/10 hover:border-[#6A7FC0]'

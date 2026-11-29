@@ -33,9 +33,9 @@ export const VendorSimModal: React.FC<VendorSimModalProps> = ({ open, onClose })
       role="dialog"
       aria-modal="true"
       aria-labelledby="vendor-modal-title"
-      className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-50 bg-[#011E60]/40 flex items-center justify-center p-4 no-print animate-backdrop-enter"
     >
-      <div className="card-surface w-full max-w-[400px] p-6 space-y-5">
+      <div className="card-surface w-full max-w-[400px] p-6 space-y-5 animate-modal-enter">
         <div className="flex items-start justify-between gap-4">
           <h2 id="vendor-modal-title" className="text-lg font-bold text-[#011E60]">
             Simulasi vendor

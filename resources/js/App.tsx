@@ -126,7 +126,7 @@ const PortalShell: React.FC = () => {
           showSandboxActions={Boolean(sandbox)}
         />
 
-        <section className="p-4 sm:p-6 space-y-5">
+        <section key={`${activeRoute}-${sandbox?.caseId ?? 'none'}`} className="p-4 sm:p-6 space-y-5 animate-page-enter">
             {showDosenView ? (
               <DosenDashboardPage />
             ) : !sandbox ? (

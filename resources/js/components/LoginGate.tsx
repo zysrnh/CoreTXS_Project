@@ -74,7 +74,7 @@ export const LoginGate: React.FC = () => {
 
       <svg
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute right-14 top-1/3 w-10 h-10 text-[#F7B700]"
+        className="pointer-events-none hidden sm:block absolute right-14 top-1/3 w-10 h-10 text-[#F7B700] animate-float-slow"
         viewBox="0 0 100 100"
         fill="currentColor"
       >
@@ -101,7 +101,7 @@ export const LoginGate: React.FC = () => {
       </div>
 
       {/* Centered White Login Card */}
-      <div className="relative z-10 w-full max-w-[400px] my-6">
+      <div className="relative z-10 w-full max-w-[400px] my-6 animate-page-enter">
         <div className="bg-white rounded-2xl border border-[#011E60]/10 shadow-[0_16px_48px_rgba(1,30,96,0.08)] p-8 sm:p-9 select-text">
           <h1 className="text-2xl font-bold text-[#011E60] text-center">Masuk</h1>
           <p className="mt-1.5 text-sm text-[#011E60]/65 text-center">
